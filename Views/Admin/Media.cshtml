@@ -1,0 +1,13 @@
+@{Layout = "_AdminLayout"; ViewBag.Title="Medya";}
+<div class="wrap block"><h1>Medya</h1>
+<p>Yayıma uygun dosyaları yükleyin. Yüklenen dosyaya, bağlantısını bilen ziyaretçiler erişebilir.</p>
+@if(TempData["MediaUrl"] is string link){
+<p role="status">Dosya yüklendi. Bu bağlantıyı içerik formundaki ilgili alana yapıştırın.</p>
+<input readonly value="@link" aria-label="Dosya bağlantısı" size="55">
+}
+<form class="form-card stack-form" asp-controller="Media" asp-action="Upload" enctype="multipart/form-data" method="post">
+<div asp-validation-summary="All" class="form-errors"></div>
+<label for="file">Medya dosyası (en fazla 50 MB)</label><input id="file" name="file" type="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.pdf,.vtt" required>
+<label><input type="checkbox" name="privateLesson" value="true"> Kayıt gerektiren ders için özel dosya</label>
+<button>Yükle</button>
+</form></div>

@@ -1,0 +1,17 @@
+@model Course[]
+@{ ViewBag.Title = "Ana sayfa"; }
+<section class="hero">
+<div class="wrap"><small>ÖĞREN · PAYLAŞ · KATIL</small><h1>Bilgiye ulaş, birlikte geliş.</h1><p>Eğitimler, kaynaklar ve projeler tek bir yerde.</p>
+<form class="hero-search" action="/ara"><input name="q" aria-label="Eğitim, kaynak veya proje ara" placeholder="Ne öğrenmek veya keşfetmek istersiniz?"><button>Ara</button></form>
+</div></section>
+<div class="wrap shortcuts">
+@foreach (var pair in new[] { ("♡","Değerler Eğitimi","/ara?q=Değerler+eğitimi"),("♧","Akran Zorbalığı","/ara?q=Akran+zorbalığı"),("❧","Kapsayıcı Eğitim","/ara?q=Kapsayıcı+eğitim"),("◇","Öğretmen Adayları","/egitimler?hedef=Öğretmen+Adayları"),("♙","Gençlik Çalışmaları","/gencler"),("▤","Proje Çıktıları","/projeler") })
+{ <a href="@pair.Item3"><span aria-hidden="true">@pair.Item1</span>@pair.Item2</a> }
+</div>
+<section class="wrap block"><div class="section-head"><h2>Öğrenmeye Başla</h2><a href="/egitimler">Tüm eğitimleri gör</a></div>@await Html.PartialAsync("_Cards", Model)</section>
+<section class="wrap block"><div class="section-head"><div><h2>Kaynak Kütüphanesi</h2><p>İhtiyacın olan materyali kolayca bul.</p></div><div class="tabs"><a class="active" href="/kaynaklar">Tümü</a><a href="/kaynaklar?tur=Rehberler">Rehberler</a><a href="/kaynaklar?tur=Etkinlik%20Planları">Etkinlik Planları</a></div></div>@await Html.PartialAsync("_Resources", Store.FeaturedResources.Take(4).ToArray())</section>
+<section class="band"><div class="wrap block"><div class="section-head"><div><h2>Projelerden Kalıcı Kaynaklara</h2><p>Sahadan öğreniyor, ortak bir geleceğe katkı sağlıyoruz.</p></div><a href="/projeler">Tüm projeleri gör</a></div>@await Html.PartialAsync("_Projects", Store.FeaturedProjects.Take(2).ToArray())</div></section>
+<section class="wrap block youth"><div><h2>Gençler ve Öğrenciler</h2><p>Gençlerin fikirleri, enerjisi ve katılımı bizim için çok değerli.</p><a class="button" href="/gencler">Sen de katıl</a></div><img src="/media/egitim/gencler.webp" alt="Birlikte takım çalışması yapan katılımcılar"><div class="side-links"><a href="/gencler#gonulluluk">Gönüllülük Fırsatları</a><a href="/gencler#basvurular">Başvurular ve Duyurular</a><a href="/gencler#deneyimler">Gençlerin Deneyimleri</a></div></section>
+<section class="wrap block"><div class="section-head"><h2>Haberler ve Etkinlikler</h2><a href="/haberler">Tüm haber ve etkinlikler</a></div>
+@await Html.PartialAsync("_Notices", Store.Notices.Where(n=>n.Category is "Haber" or "Etkinlik").OrderByDescending(n=>n.Date).Take(3).ToArray())
+</section>

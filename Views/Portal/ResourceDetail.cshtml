@@ -1,0 +1,16 @@
+@model Resource
+@{ViewBag.Title=Model.Title; var file=Model.FileUrl; var course=Store.Courses.SingleOrDefault(c=>c.Id==Model.CourseId);}
+<div class="wrap block"><div class="crumb"><a href="/">Ana Sayfa</a> / <a href="/kaynaklar">Kaynaklar</a></div>
+<div class="split"><div><small>@Model.Type · @Model.FileType · @Model.Language</small><h1>@Model.Title</h1><p>@Model.Summary</p>
+@if(Model.Author != null){<p>Hazırlayan <strong>@Model.Author</strong></p>}
+@if(file != null){<p><a class="button" href="@file" download>Dosyayı indir</a></p>}
+@if(Model.Usage != null){<h2>Kullanım bilgileri</h2><p class="preserve-lines">@Model.Usage</p>}
+@if(User.Identity?.IsAuthenticated==true){
+<form asp-controller="Account" asp-action="Bookmark" method="post"><input type="hidden" name="id" value="@Model.Id"><button class="outline">Kaynaklarıma kaydet</button></form>
+}else{<a href="/giris?returnUrl=@Uri.EscapeDataString(Context.Request.Path.Value!)">Kaydetmek için giriş yap</a>}
+@if(course!=null){<h2>İlgili eğitim</h2><a href="/egitimler/@course.Id">@course.Title</a>}
+@foreach(var project in Store.Projects.Where(p=>p.Id==Model.ProjectId)){<h2>İlgili proje</h2><a href="/projeler/@project.Id?bolum=ciktilar">@project.Title</a>}</div>
+@if(file != null && Model.FileType=="PDF"){<iframe src="@file" title="PDF önizlemesi" class="pdf"></iframe>}
+else if(file != null && Model.FileType=="MP4"){<video controls playsinline src="@file" aria-label="@Model.Title"></video>}
+else{<img class="cover" src="@Model.CoverUrl" alt="">}
+</div></div>

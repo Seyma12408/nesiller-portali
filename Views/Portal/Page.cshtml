@@ -1,0 +1,17 @@
+@model PortalPage
+@{ViewBag.Title=Model.Title;}
+<div class="wrap block"><div class="crumb"><a href="/">Ana Sayfa</a> / @Model.Title</div><h1>@Model.Title</h1><p>@Model.Intro</p>
+@if(Model.Kind=="youth"){
+<img class="project-banner" src="/media/egitim/gencler.webp" alt="">
+<section id="gonulluluk"><h2>Gönüllülük Fırsatları</h2>@await Html.PartialAsync("_Notices", Store.Notices.Where(n=>n.Category=="Gönüllülük").ToArray())</section>
+<section id="basvurular"><h2>Başvurular ve Duyurular</h2>@await Html.PartialAsync("_Notices", Store.Notices.Where(n=>n.Id=="basvuru-bilgilendirme" || ((n.Category is "Gönüllülük" or "Etkinlik") && n.Deadline>=PortalTime.Today)).ToArray())</section>
+<section id="deneyimler"><h2>Gençlerin Deneyimleri</h2>@await Html.PartialAsync("_Notices",Store.Notices.Where(n=>n.Category=="Deneyim").ToArray())</section>
+}else if(Model.Kind=="news"){
+<h2>Dernekten Haberler</h2>@await Html.PartialAsync("_Notices",Store.Notices.Where(n=>n.Category=="Haber").OrderByDescending(n=>n.Date).ToArray())
+<h2>Etkinlikler</h2>@await Html.PartialAsync("_Notices",Store.Notices.Where(n=>n.Category=="Etkinlik").OrderByDescending(n=>n.Date).ToArray())
+}else{
+<section class="split"><div><h2>Çalışma alanlarımız</h2><p>Değerler eğitimi, akran zorbalığına karşı güvenli destek ve kapsayıcı öğrenme bu portalın üç ana konusudur.</p>
+<p>Öğretmenler uygulama planlarını derslerinde deneyebilir. Öğrenciler kısa videoları izleyip çalışma sayfalarını kullanabilir. Gönüllüler ilgili duyuruları gençlik bölümünden takip edebilir.</p>
+<a class="button" href="/projeler">Proje örneklerini incele</a></div><img class="cover" src="/media/egitim/gonulluluk.webp" alt="Bir masa çevresinde birlikte çalışan bir ekip"></section>
+}
+</div>

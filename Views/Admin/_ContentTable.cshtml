@@ -1,0 +1,11 @@
+@model AdminListItem[]
+@if(Model.Length==0){<p class="admin-empty">Gösterilecek kayıt bulunamadı.</p>}
+else{
+<div class="table-wrap"><table><thead><tr><th>Başlık</th><th>İçerik türü</th><th>Durum</th><th>Ana sayfa</th><th>İşlem</th></tr></thead><tbody>
+@foreach(var item in Model)
+{
+    <tr><td><strong>@item.Title</strong></td><td>@AdminPanel.Label(item.Kind)</td><td><span class="status-tag @AdminPanel.Badge(item.State)">@item.State</span></td><td>@(item.Featured ? "Öne çıkarıldı" : "—")</td>
+    <td>@if(!User.IsInRole("Instructor") || User.IsInRole("Admin") || User.IsInRole("Editor") || item.State!="Yayımlandı"){<a class="outline" href="/yonetim/@item.Kind/duzenle/@item.Id">Düzenle</a>}</td></tr>
+}
+</tbody></table></div>
+}

@@ -1,0 +1,333 @@
+[
+  {
+    "Kind": "egitim",
+    "Id": "degerler",
+    "Content": {
+      "Id": "degerler",
+      "Title": "Değerlerle Birlikte Yaşamak",
+      "Topic": "Değerler eğitimi",
+      "Summary": "Empatiyle dinlemeyi, ortak karar almayı ve anlaşmazlık sonrasında onarım adımları önermeyi örnek sınıf durumlarıyla öğrenin.",
+      "Lessons": [
+        {
+          "Title": "Empatiyle dinlemek",
+          "Prompt": "Bir arkadaşın oyuna alınmadığını anlatıyor. Ona üç cümleyle yanıt ver. İlk cümlede gözlemini söyle. İkinci cümlede açık bir soru sor. Üçüncü cümlede duyduğunu özetle. Hemen çözüm önermek yerine önce anlamaya çalış.",
+          "Video": "/media/egitim/degerler-1.mp4",
+          "Material": "/media/egitim/degerler-1.pdf",
+          "Module": "Dinlemek ve anlamak",
+          "Captions": "/media/egitim/degerler-1.vtt",
+          "Transcript": "Gözlemle, varsayma\nEmpati, karşımızdaki kişinin bakış açısını anlamaya çalışmaktır. Yanındaki öğrenci teneffüste konuşmuyorsa, hemen kızgın olduğunu düşünme. Önce ne fark ettiğini söyle ve açık bir soru sor.\n\nDuyduğunu geri yansıt\nBir öğrenci, grup çalışmasında kendisine sıra gelmediğini söylüyor. Duyduğunu şöyle özetleyebilirsin. Gruba katılmak istedin ama söz alamadın. Doğru mu anladım? Yanıtı dinle ve gerekiyorsa yorumunu değiştir.\n\nBir cümleyle dene\nBir arkadaşın oyuna alınmadığını anlatıyor. Ona üç cümleyle yanıt ver. İlk cümlede gözlemini söyle. İkinci cümlede açık bir soru sor. Üçüncü cümlede duyduğunu özetle. Hemen çözüm önermek yerine önce anlamaya çalış."
+        },
+        {
+          "Title": "Birlikte karar vermek",
+          "Prompt": "Bir kuralı bir hafta denemek için seçin. Bir hafta sonra kimin erişebildiğini ve kimin zorlandığını kontrol edin. İşe yaramayan bir bölümü birlikte güncelleyin. Kararın nedenini ve tekrar bakacağınız tarihi yazın.",
+          "Video": "/media/egitim/degerler-2.mp4",
+          "Material": "/media/egitim/degerler-2.pdf",
+          "Module": "Ortak kararlar",
+          "Captions": "/media/egitim/degerler-2.vtt",
+          "Transcript": "İhtiyacı birlikte belirleyin\nSınıf kitaplığının nasıl kullanılacağına karar vereceğinizi düşünün. Önce gruba hangi sorunu çözmek istediğinizi sorun. Herkesin kitaplara erişmesi ve kitapların zamanında iade edilmesi iki ayrı ihtiyaç olabilir.\n\nSöz hakkını paylaşın\nÖnerileri sırayla alın. Konuşmak istemeyen kişiler önerilerini yazabilir. İki uygulanabilir seçeneği karşılaştırın. Her seçeneğin kimlere kolaylık sağladığını ve hangi durumda zorlaşacağını konuşun.\n\nDeneyip yeniden değerlendirin\nBir kuralı bir hafta denemek için seçin. Bir hafta sonra kimin erişebildiğini ve kimin zorlandığını kontrol edin. İşe yaramayan bir bölümü birlikte güncelleyin. Kararın nedenini ve tekrar bakacağınız tarihi yazın."
+        },
+        {
+          "Title": "Anlaşmazlıkta onarım",
+          "Prompt": "Bir grup çalışmasında fikir ayrılığı seç. Önce olanı tek cümlede anlat. Sonra etkisini yaz. En sonda iki tarafın da yapabileceği küçük bir onarım öner. Eğer tehdit veya zarar varsa güvenilir bir yetişkinden destek iste.",
+          "Video": "/media/egitim/degerler-3.mp4",
+          "Material": "/media/egitim/degerler-3.pdf",
+          "Module": "Ortak kararlar",
+          "Captions": "/media/egitim/degerler-3.vtt",
+          "Transcript": "Olaya odaklan\nAnlaşmazlıkta kişinin karakterini yorumlamak konuşmayı zorlaştırır. Sen hep böylesin demek yerine, bugün sözüm kesildiğinde düşüncemi tamamlayamadım diyebilirsin. Somut olayı ve etkisini ayrı ayrı söyle.\n\nOnarım öner\nBir sırrı istemeden paylaştığını düşün. Hatayı açıkça kabul et, karşı tarafı dinle ve yapabileceğin bir onarım öner. Paylaştığın kişiden bilgiyi daha fazla yaymamasını istemek somut bir adımdır.\n\nKısa uygulama\nBir grup çalışmasında fikir ayrılığı seç. Önce olanı tek cümlede anlat. Sonra etkisini yaz. En sonda iki tarafın da yapabileceği küçük bir onarım öner. Eğer tehdit veya zarar varsa güvenilir bir yetişkinden destek iste."
+        }
+      ],
+      "Audience": "Öğretmen Adayları",
+      "Cover": "/media/egitim/degerler.webp",
+      "Level": "Başlangıç",
+      "Format": "Video eğitim",
+      "Duration": 9,
+      "Instructor": "Nesiller Portalı eğitim materyali",
+      "Outcomes": "Açık soru sorun ve duyduğunuzu özetleyin.\nOrtak karar için söz hakkı ve takip zamanı belirleyin.\nBir anlaşmazlığı tanımlayıp onarım adımı önerin.",
+      "CoverUrl": "/media/degerler.webp",
+      "RequiresEnrollment": false
+    },
+    "PreviousJson": "{\"Id\":\"degerler\",\"Title\":\"De\\u011Ferlerle Birlikte Ya\\u015Famak\",\"Topic\":\"De\\u011Ferler e\\u011Fitimi\",\"Summary\":\"S\\u0131n\\u0131fta empatiyi ve payla\\u015Fmay\\u0131 g\\u00FCnl\\u00FCk \\u00F6rneklerle ke\\u015Ffedin.\",\"Lessons\":[{\"Title\":\"Empatiyle dinlemek\",\"Prompt\":\"Bir arkada\\u015F\\u0131n oyuna al\\u0131nmad\\u0131\\u011F\\u0131nda ne hisseder? \\u00D6nce onu dinle.\",\"Video\":null,\"Material\":null,\"Module\":null,\"Captions\":null},{\"Title\":\"Birlikte karar vermek\",\"Prompt\":\"Bir s\\u0131n\\u0131f kural\\u0131 se\\u00E7in. Herkesin g\\u00F6r\\u00FC\\u015F\\u00FCn\\u00FC nas\\u0131l al\\u0131rs\\u0131n\\u0131z?\",\"Video\":null,\"Material\":null,\"Module\":null,\"Captions\":null}],\"Audience\":\"\\u00D6\\u011Fretmen Adaylar\\u0131\",\"Cover\":null,\"Level\":\"Ba\\u015Flang\\u0131\\u00E7\",\"Format\":\"Video e\\u011Fitim\",\"Duration\":null,\"Instructor\":null,\"Outcomes\":null,\"CoverUrl\":\"/media/degerler.webp\"}",
+    "Featured": true
+  },
+  {
+    "Kind": "egitim",
+    "Id": "akran",
+    "Content": {
+      "Id": "akran",
+      "Title": "Güvenli ve Destekleyici Okullar",
+      "Topic": "Akran zorbalığı",
+      "Summary": "Okulda ve çevrimiçi ortamda akran zorbalığını tanımayı, güvenli destek vermeyi ve bildirimde bulunmayı öğrenin.",
+      "Lessons": [
+        {
+          "Title": "Akran desteği",
+          "Prompt": "Bir arkadaşın, sınıf grubunda sürekli alay edilen mesajlar gördüğünü söylüyor. Mesajları başkalarına göndermeden onu dinle. Kimin, ne zaman, ne yaptığını açıklayarak güvendiğiniz bir yetişkine haber vermeyi teklif et.",
+          "Video": "/media/egitim/akran-1.mp4",
+          "Material": "/media/egitim/akran-1.pdf",
+          "Module": "Güvenli tepki",
+          "Captions": "/media/egitim/akran-1.vtt",
+          "Transcript": "Durumu doğru tanı\nZorbalık, zarar veren davranışın tekrarlanması veya tekrar etme olasılığı ve kişiler arasında güç dengesizliği ile ayırt edilir. Bir kez yaşanan zarar da destek gerektirebilir. O anda adını doğru koymak, yardım istemekten daha önemli değildir.\n\nGüvenli destek ver\nArkadaşına yanında olduğunu söyle. İsterse güvenilir bir yetişkine birlikte gidin. Müdahale etmek seni veya arkadaşını tehlikeye atacaksa tartışmaya girme. Bir öğretmenden veya okul görevlisinden yardım iste.\n\nNe söyleyebilirsin?\nBir arkadaşın, sınıf grubunda sürekli alay edilen mesajlar gördüğünü söylüyor. Mesajları başkalarına göndermeden onu dinle. Kimin, ne zaman, ne yaptığını açıklayarak güvendiğiniz bir yetişkine haber vermeyi teklif et."
+        },
+        {
+          "Title": "Dijital ortamda güvenli bildirim",
+          "Prompt": "Şunu tamamla. Ne oldu? Ne zaman oldu? Tekrar ediyor mu? Şu anda güvende miyiz? Bu sorulara kısa yanıtlar vermek destek isteğini anlaşılır hale getirir. Acil tehlikede yakındaki güvenilir bir yetişkine hemen haber ver.",
+          "Video": "/media/egitim/akran-2.mp4",
+          "Material": "/media/egitim/akran-2.pdf",
+          "Module": "Güvenli tepki",
+          "Captions": "/media/egitim/akran-2.vtt",
+          "Transcript": "Yayılmayı durdur\nÇevrimiçi bir alay mesajı gördüğünde beğenme, yanıt vererek büyütme veya başka gruplara taşıma. Destek olmak istiyorsan arkadaşına özelden nasıl olduğunu sor. Cevap vermek istemediğinde buna saygı göster.\n\nUygun kanaldan bildir\nGüvenilir bir yetişkine durumu anlat. Uygulamadaki şikayet ve engelleme seçeneklerini kullanabilirsin. Uygun olduğunda tarih ve hesap adı gibi bilgileri kaydet. Zararlı ya da mahrem içeriği yeniden paylaşma.\n\nBildirim cümlesi kur\nŞunu tamamla. Ne oldu? Ne zaman oldu? Tekrar ediyor mu? Şu anda güvende miyiz? Bu sorulara kısa yanıtlar vermek destek isteğini anlaşılır hale getirir. Acil tehlikede yakındaki güvenilir bir yetişkine hemen haber ver."
+        },
+        {
+          "Title": "Okulda destek planı",
+          "Prompt": "Yardım istediğin kişiyle ne zaman yeniden konuşacağınızı kararlaştırın. Durum değişmezse bunu da haber verin. Çalışma kartında, okulda ve okul dışında erişebileceğin iki destek kişisi ve bir güvenli yer belirle.",
+          "Video": "/media/egitim/akran-3.mp4",
+          "Material": "/media/egitim/akran-3.pdf",
+          "Module": "Yardım istemek",
+          "Captions": "/media/egitim/akran-3.vtt",
+          "Transcript": "Destek kişilerini tanı\nSana yardım edebilecek iki yetişkin düşün. Öğretmen, rehber öğretmen veya aileden güvenilir biri olabilir. Yanıt alamazsan bir başka güvenilir yetişkine de gidebilirsin. Destek istemek sorunu tek başına taşıma zorunluluğunu ortadan kaldırır.\n\nİlk konuşmayı hazırla\nYaşadığın veya gördüğün durumu kısa anlat. Nerede olduğunu, tekrar edip etmediğini ve neye ihtiyacın olduğunu söyle. Örneğin teneffüste yalnız kalmak istemiyorum, birlikte bir çözüm konuşabilir miyiz diyebilirsin.\n\nSonraki adımı belirle\nYardım istediğin kişiyle ne zaman yeniden konuşacağınızı kararlaştırın. Durum değişmezse bunu da haber verin. Çalışma kartında, okulda ve okul dışında erişebileceğin iki destek kişisi ve bir güvenli yer belirle."
+        }
+      ],
+      "Audience": "Öğrenciler",
+      "Cover": "/media/egitim/akran.webp",
+      "Level": "Başlangıç",
+      "Format": "Video eğitim",
+      "Duration": 9,
+      "Instructor": "Nesiller Portalı eğitim materyali",
+      "Outcomes": "Zorbalığı tanımaya yardımcı belirtileri açıklayın.\nGüvenli bir destek ve bildirim cümlesi oluşturun.\nİki destek kişisi ve bir sonraki adımı belirleyin.",
+      "CoverUrl": "/media/akran.webp",
+      "RequiresEnrollment": false
+    },
+    "PreviousJson": "{\"Id\":\"akran\",\"Title\":\"G\\u00FCvenli ve Destekleyici Okullar\",\"Topic\":\"Akran zorbal\\u0131\\u011F\\u0131\",\"Summary\":\"Akran deste\\u011Fiyle g\\u00FCvenli bir s\\u0131n\\u0131f ortam\\u0131 kurman\\u0131n yollar\\u0131.\",\"Lessons\":[{\"Title\":\"Akran deste\\u011Fi\",\"Prompt\":\"Yaln\\u0131z kalan bir arkada\\u015F\\u0131na nas\\u0131l destek olabilirsin?\",\"Video\":null,\"Material\":null,\"Module\":null,\"Captions\":null}],\"Audience\":\"\\u00D6\\u011Frenciler\",\"Cover\":null,\"Level\":\"Ba\\u015Flang\\u0131\\u00E7\",\"Format\":\"Video e\\u011Fitim\",\"Duration\":null,\"Instructor\":null,\"Outcomes\":null,\"CoverUrl\":\"/media/akran.webp\"}",
+    "Featured": true
+  },
+  {
+    "Kind": "egitim",
+    "Id": "kapsayici",
+    "Content": {
+      "Id": "kapsayici",
+      "Title": "Herkes İçin Kapsayıcı Eğitim",
+      "Topic": "Kapsayıcı eğitim",
+      "Summary": "Öğrenme hedefini katılım biçiminden ayırın, erişilebilir materyal hazırlayın ve aynı ölçütlerle farklı yanıtları değerlendirin.",
+      "Lessons": [
+        {
+          "Title": "Katılım yolları",
+          "Prompt": "Bir ders etkinliği seç. Öğrenme hedefini tek cümleyle yaz. Öğrencilerin aynı hedefi gösterebileceği iki yöntem tasarla. Her iki yöntemde de aynı başarı ölçütünü kullan.",
+          "Video": "/ozel-medya/kapsayici-1.mp4",
+          "Material": "/ozel-medya/kapsayici-1.pdf",
+          "Module": "Dersi planlamak",
+          "Captions": "/ozel-medya/kapsayici-1.vtt",
+          "Transcript": "Hedefi yöntemden ayır\nBir öğrencinin ana fikri belirleyebilmesini ölçmek istiyorsun. Ama herkesin aynı şekilde cevap vermesi bu hedefin parçası olmayabilir. Kart, kısa sözlü yanıt veya yazılı not gibi seçenekler aynı kazanımı gösterebilir.\n\nEngeli gözle\nBir görevde bazı öğrenciler talimatı kaçırıyorsa, talimatı hem sözlü ver hem de görünür bir yere kısa adımlarla yaz. Kişiyi etiketlemek yerine katılımı zorlaştıran ortamı veya görevi belirle.\n\nSeçenekleri karşılaştır\nBir ders etkinliği seç. Öğrenme hedefini tek cümleyle yaz. Öğrencilerin aynı hedefi gösterebileceği iki yöntem tasarla. Her iki yöntemde de aynı başarı ölçütünü kullan."
+        },
+        {
+          "Title": "Erişilebilir materyal hazırlamak",
+          "Prompt": "Materyali telefonda ve klavyeyle aç. Başlıklar anlaşılır mı? Yazı rahat okunuyor mu? Video sessizde anlaşılabiliyor mu? Düzelteceğin ilk iki sorunu seç, sonra materyali tekrar dene.",
+          "Video": "/ozel-medya/kapsayici-2.mp4",
+          "Material": "/ozel-medya/kapsayici-2.pdf",
+          "Module": "Dersi planlamak",
+          "Captions": "/ozel-medya/kapsayici-2.vtt",
+          "Transcript": "Yapıyı görünür kıl\nBir çalışma sayfasının başlığını, görev adımlarını ve örneğini belirginleştir. Uzun paragraflar yerine kısa bölümler kullan. Bilgi aktarırken yalnızca renge güvenme. Renkle birlikte sözcük veya simge kullan.\n\nBirden fazla yol sun\nBir resim anlam taşıyorsa kısa bir açıklama ekle. Video için altyazı veya metin sun. Dosyada metni seçebilmek ve aranabilir hale getirmek öğrencinin kendi araçlarını kullanmasını kolaylaştırır.\n\nSon bir kontrol yap\nMateryali telefonda ve klavyeyle aç. Başlıklar anlaşılır mı? Yazı rahat okunuyor mu? Video sessizde anlaşılabiliyor mu? Düzelteceğin ilk iki sorunu seç, sonra materyali tekrar dene."
+        },
+        {
+          "Title": "Adil değerlendirme tasarlamak",
+          "Prompt": "Dersin için iki ölçüt yaz. Her birinin başlangıç ve yeterli düzeyde nasıl görüneceğini belirt. Bir yazılı yanıt ve bir sözlü yanıt düşün. Ölçütlerin ikisine de uygulanabildiğini kontrol et.",
+          "Video": "/ozel-medya/kapsayici-3.mp4",
+          "Material": "/ozel-medya/kapsayici-3.pdf",
+          "Module": "Değerlendirme",
+          "Captions": "/ozel-medya/kapsayici-3.vtt",
+          "Transcript": "Ölçütü başlangıçta paylaş\nÖğrenciden ne beklediğini önceden söyle. Örnek olarak bir görüşü gerekçelendirme hedefi için görüşün açık olması ve en az bir örnekle desteklenmesi ölçütlerini kullanabilirsin.\n\nKanıta aynı gözle bak\nYazılı metin ve kısa sesli yanıtı aynı ölçütlerle değerlendir. Hedef yazım kurallarını ölçmek değilse, yazım hataları gerekçenin niteliğini belirlemesin. Yapılan işi değerlendir ve sonraki adımı öner.\n\nKüçük bir rubrik hazırla\nDersin için iki ölçüt yaz. Her birinin başlangıç ve yeterli düzeyde nasıl görüneceğini belirt. Bir yazılı yanıt ve bir sözlü yanıt düşün. Ölçütlerin ikisine de uygulanabildiğini kontrol et."
+        }
+      ],
+      "Audience": "Öğretmenler",
+      "Cover": "/media/egitim/kapsayici.webp",
+      "Level": "Başlangıç",
+      "Format": "Video eğitim",
+      "Duration": 8,
+      "Instructor": "Nesiller Portalı eğitim materyali",
+      "Outcomes": "Öğrenme hedefi için iki yanıt yolu tasarlayın.\nBir videoya altyazı, bir görsele açıklama eklemeyi planlayın.\nFarklı yanıt biçimlerine uygulanabilir bir değerlendirme ölçütü yazın.",
+      "CoverUrl": "/media/kapsayici.webp",
+      "RequiresEnrollment": true
+    },
+    "PreviousJson": "{\"Id\":\"kapsayici\",\"Title\":\"Herkes \\u0130\\u00E7in Kapsay\\u0131c\\u0131 E\\u011Fitim\",\"Topic\":\"Kapsay\\u0131c\\u0131 e\\u011Fitim\",\"Summary\":\"Farkl\\u0131 ihtiya\\u00E7lar\\u0131 g\\u00F6zeten s\\u0131n\\u0131f etkinlikleri tasarlay\\u0131n.\",\"Lessons\":[{\"Title\":\"Kat\\u0131l\\u0131m yollar\\u0131\",\"Prompt\":\"Bir etkinlikte s\\u00F6zl\\u00FC, yaz\\u0131l\\u0131 ve g\\u00F6rsel yan\\u0131t se\\u00E7enekleri sun.\",\"Video\":null,\"Material\":null,\"Module\":null,\"Captions\":null}],\"Audience\":\"\\u00D6\\u011Fretmenler\",\"Cover\":null,\"Level\":\"Ba\\u015Flang\\u0131\\u00E7\",\"Format\":\"Video e\\u011Fitim\",\"Duration\":null,\"Instructor\":null,\"Outcomes\":null,\"CoverUrl\":\"/media/kapsayici.webp\"}",
+    "Featured": true
+  },
+  {
+    "Kind": "kaynak",
+    "Id": "degerler-rehberi",
+    "Content": {
+      "Id": "degerler-rehberi",
+      "Title": "Değerler Eğitimi Rehberi",
+      "Type": "Rehberler",
+      "CourseId": "degerler",
+      "Summary": "Sınıfta empati ve paylaşma üzerine uygulanabilir bir etkinlik.",
+      "ProjectId": "gonullu-ogretmenler",
+      "File": "/media/egitim/degerler-rehberi.pdf",
+      "Cover": "/media/egitim/degerler-rehberi.webp",
+      "Language": "Türkçe",
+      "Author": "Nesiller Portalı",
+      "Usage": "Çalışma sayfasını kişisel çalışma veya sınıf etkinliği için yazdırabilirsiniz. Örnek olaylar kurgusaldır.",
+      "FileUrl": "/media/degerler-1.pdf",
+      "FileType": "PDF",
+      "CoverUrl": "/media/degerler-kitap.webp"
+    },
+    "PreviousJson": "{\"Id\":\"degerler-rehberi\",\"Title\":\"De\\u011Ferler E\\u011Fitimi Rehberi\",\"Type\":\"Rehberler\",\"CourseId\":\"degerler\",\"Summary\":\"S\\u0131n\\u0131fta empati ve payla\\u015Fma \\u00FCzerine uygulanabilir bir etkinlik.\",\"ProjectId\":\"gonullu-ogretmenler\",\"File\":null,\"Cover\":null,\"Language\":\"T\\u00FCrk\\u00E7e\",\"Author\":null,\"Usage\":null,\"FileUrl\":\"/media/degerler-1.pdf\",\"FileType\":\"PDF\",\"CoverUrl\":\"/media/degerler-kitap.webp\"}",
+    "Featured": true
+  },
+  {
+    "Kind": "kaynak",
+    "Id": "akran-destegi",
+    "Content": {
+      "Id": "akran-destegi",
+      "Title": "Akran Desteği Etkinlikleri",
+      "Type": "Etkinlik Planları",
+      "CourseId": "akran",
+      "Summary": "Güvenli okullar için grup çalışması ve akran desteği etkinliği.",
+      "ProjectId": "kapsayici-yasam",
+      "File": "/media/egitim/akran-destegi.pdf",
+      "Cover": "/media/egitim/akran-destegi.webp",
+      "Language": "Türkçe",
+      "Author": "Nesiller Portalı",
+      "Usage": "Çalışma sayfasını kişisel çalışma veya sınıf etkinliği için yazdırabilirsiniz. Örnek olaylar kurgusaldır.",
+      "FileUrl": "/media/akran-1.pdf",
+      "FileType": "PDF",
+      "CoverUrl": "/media/akran-kitap.webp"
+    },
+    "PreviousJson": "{\"Id\":\"akran-destegi\",\"Title\":\"Akran Deste\\u011Fi Etkinlikleri\",\"Type\":\"Etkinlik Planlar\\u0131\",\"CourseId\":\"akran\",\"Summary\":\"G\\u00FCvenli okullar i\\u00E7in grup \\u00E7al\\u0131\\u015Fmas\\u0131 ve akran deste\\u011Fi etkinli\\u011Fi.\",\"ProjectId\":\"kapsayici-yasam\",\"File\":null,\"Cover\":null,\"Language\":\"T\\u00FCrk\\u00E7e\",\"Author\":null,\"Usage\":null,\"FileUrl\":\"/media/akran-1.pdf\",\"FileType\":\"PDF\",\"CoverUrl\":\"/media/akran-kitap.webp\"}",
+    "Featured": true
+  },
+  {
+    "Kind": "kaynak",
+    "Id": "kapsayici-uygulamalar",
+    "Content": {
+      "Id": "kapsayici-uygulamalar",
+      "Title": "Kapsayıcı Uygulama Örnekleri",
+      "Type": "Rehberler",
+      "CourseId": "kapsayici",
+      "Summary": "Sınıfta farklı öğrenme ihtiyaçlarına uygun katılım yolları.",
+      "ProjectId": "kapsayici-yasam",
+      "File": "/media/egitim/kapsayici-uygulamalar.pdf",
+      "Cover": "/media/egitim/kapsayici-uygulamalar.webp",
+      "Language": "Türkçe",
+      "Author": "Nesiller Portalı",
+      "Usage": "Çalışma sayfasını kişisel çalışma veya sınıf etkinliği için yazdırabilirsiniz. Örnek olaylar kurgusaldır.",
+      "FileUrl": "/media/kapsayici-1.pdf",
+      "FileType": "PDF",
+      "CoverUrl": "/media/kapsayici-kitap.webp"
+    },
+    "PreviousJson": "{\"Id\":\"kapsayici-uygulamalar\",\"Title\":\"Kapsay\\u0131c\\u0131 Uygulama \\u00D6rnekleri\",\"Type\":\"Rehberler\",\"CourseId\":\"kapsayici\",\"Summary\":\"S\\u0131n\\u0131fta farkl\\u0131 \\u00F6\\u011Frenme ihtiya\\u00E7lar\\u0131na uygun kat\\u0131l\\u0131m yollar\\u0131.\",\"ProjectId\":\"kapsayici-yasam\",\"File\":null,\"Cover\":null,\"Language\":\"T\\u00FCrk\\u00E7e\",\"Author\":null,\"Usage\":null,\"FileUrl\":\"/media/kapsayici-1.pdf\",\"FileType\":\"PDF\",\"CoverUrl\":\"/media/kapsayici-kitap.webp\"}",
+    "Featured": true
+  },
+  {
+    "Kind": "proje",
+    "Id": "gonullu-ogretmenler",
+    "Content": {
+      "Id": "gonullu-ogretmenler",
+      "Title": "Gönüllü Öğretmenlerle Değerler Eğitimi",
+      "Summary": "Bir değerler eğitimi atölyesi tasarlamak isteyen öğretmenler için örnek proje planı.",
+      "Image": "/media/egitim/proje.webp",
+      "Status": "Örnek proje",
+      "Activities": "İlk oturumda empatiyle dinleme alıştırması yapın. İkinci oturumda sınıf kitaplığı için ortak karar yöntemi tasarlayın. Katılımcılardan bir haftalık uygulama notu isteyin.",
+      "Partners": null,
+      "Gallery": [
+        "/media/egitim/proje.webp",
+        "/media/egitim/atolye.webp"
+      ],
+      "ImageUrl": "/media/proje.webp"
+    },
+    "PreviousJson": "{\"Id\":\"gonullu-ogretmenler\",\"Title\":\"G\\u00F6n\\u00FCll\\u00FC \\u00D6\\u011Fretmenlerle De\\u011Ferler E\\u011Fitimi\",\"Summary\":\"\\u00D6\\u011Fretmenlerin katk\\u0131lar\\u0131yla de\\u011Ferler e\\u011Fitimini destekleyen at\\u00F6lye ve etkinlikler.\",\"Image\":\"proje\",\"Status\":\"Devam Eden\",\"Activities\":null,\"Partners\":null,\"Gallery\":null,\"ImageUrl\":\"/media/proje.webp\"}",
+    "Featured": true
+  },
+  {
+    "Kind": "proje",
+    "Id": "kapsayici-yasam",
+    "Content": {
+      "Id": "kapsayici-yasam",
+      "Title": "Gençlerle Kapsayıcı Yaşam",
+      "Summary": "Gençlerin eşit katılımını destekleyen bir öğrenme etkinliği için örnek proje planı.",
+      "Image": "/media/egitim/gencler.webp",
+      "Status": "Örnek proje",
+      "Activities": "Katılıma engel olabilecek bir durum seçin. Talimat ve yanıt için iki farklı yol tasarlayın. Son oturumda ortak değerlendirme ölçütünü deneyin.",
+      "Partners": null,
+      "Gallery": [
+        "/media/egitim/gencler.webp",
+        "/media/egitim/atolye.webp"
+      ],
+      "ImageUrl": "/media/gencler.webp"
+    },
+    "PreviousJson": "{\"Id\":\"kapsayici-yasam\",\"Title\":\"Gen\\u00E7lerle Kapsay\\u0131c\\u0131 Ya\\u015Fam\",\"Summary\":\"Gen\\u00E7lerin birlikte \\u00F6\\u011Frenme, \\u00FCretme ve kat\\u0131l\\u0131m deneyimlerini g\\u00FC\\u00E7lendiren \\u00E7al\\u0131\\u015Fmalar.\",\"Image\":\"gencler\",\"Status\":\"Tamamlanan\",\"Activities\":null,\"Partners\":null,\"Gallery\":null,\"ImageUrl\":\"/media/gencler.webp\"}",
+    "Featured": true
+  },
+  {
+    "Kind": "duyuru",
+    "Id": "egitim-kutuphane-rehberi",
+    "Content": {
+      "Id": "egitim-kutuphane-rehberi",
+      "Title": "Eğitim ve kaynak kütüphanesi nasıl kullanılır?",
+      "Summary": "Konunu seç, kısa bir ders izle ve çalışma sayfasını indir. Açık eğitimler doğrudan izlenebilir. Kayıt gerektiren eğitimlerde önce hesabınla giriş yapıp eğitime katıl. İlerlemeni Panelim ekranında takip edebilirsin.",
+      "Category": "Haber",
+      "Image": "/media/egitim/atolye.webp",
+      "Date": null,
+      "Deadline": null
+    },
+    "PreviousJson": null,
+    "Featured": false
+  },
+  {
+    "Kind": "duyuru",
+    "Id": "sinifta-katilim-atolyesi",
+    "Content": {
+      "Id": "sinifta-katilim-atolyesi",
+      "Title": "Sınıfta katılım atölyesi · Örnek program",
+      "Summary": "Bu örnek programda 10 dakika tanışma, 20 dakika etkinlik tasarımı ve 15 dakika geri bildirim planlanır. Duyuru, bir atölyenin nasıl düzenlenebileceğini göstermek için hazırlanmıştır. Başvuru açıldığında tarih ve yer bilgisi burada yayımlanır.",
+      "Category": "Etkinlik",
+      "Image": "/media/egitim/proje.webp",
+      "Date": null,
+      "Deadline": null
+    },
+    "PreviousJson": null,
+    "Featured": false
+  },
+  {
+    "Kind": "duyuru",
+    "Id": "gonulluluk-rehberi",
+    "Content": {
+      "Id": "gonulluluk-rehberi",
+      "Title": "Gönüllü olmadan önce",
+      "Summary": "Bir eğitim çalışmasına gönüllü olarak katkı sunmanın yolları arasında materyal hazırlığı, etkinlik desteği ve erişilebilirlik kontrolü bulunur. Başvuru açıldığında uygun görevleri, zaman aralığını ve başvuru koşullarını bu bölümden takip edebilirsiniz.",
+      "Category": "Gönüllülük",
+      "Image": "/media/egitim/gonulluluk.webp",
+      "Date": null,
+      "Deadline": null
+    },
+    "PreviousJson": null,
+    "Featured": false
+  },
+  {
+    "Kind": "duyuru",
+    "Id": "ornek-katilim-deneyimi",
+    "Content": {
+      "Id": "ornek-katilim-deneyimi",
+      "Title": "Bir grup çalışmasında herkes nasıl söz alır?",
+      "Summary": "Örnek olay: Bir atölyede ilk turda yalnızca birkaç kişi konuştu. İkinci turda herkes önce bir not yazdı, sonra isteyenler notunu paylaştı. Grup, kararlarını ortak bir kağıda kaydetti ve kimlerin henüz görüş bildiremediğini birlikte kontrol etti.",
+      "Category": "Deneyim",
+      "Image": "/media/egitim/gencler.webp",
+      "Date": null,
+      "Deadline": null
+    },
+    "PreviousJson": null,
+    "Featured": false
+  },
+  {
+    "Kind": "duyuru",
+    "Id": "basvuru-bilgilendirme",
+    "Content": {
+      "Id": "basvuru-bilgilendirme",
+      "Title": "Başvurular nasıl takip edilir?",
+      "Summary": "Açık bir fırsat yayımlandığında ayrıntı sayfasındaki Başvur düğmesini kullanabilirsin. Gönderdiğin başvurunun güncel durumu Panelim ekranında yer alır. Bu rehber, başvuru sürecinin nasıl çalıştığını açıklar.",
+      "Category": "Haber",
+      "Image": "/media/egitim/atolye.webp",
+      "Date": null,
+      "Deadline": null
+    },
+    "PreviousJson": null,
+    "Featured": false
+  }
+]

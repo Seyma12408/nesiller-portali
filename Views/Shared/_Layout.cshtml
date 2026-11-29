@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>@ViewBag.Title · Nesillerin Eğitimi</title><link rel="stylesheet" href="/site.css"></head>
+<body class="@(Context.Request.Path == "/" ? "home" : "inner")">
+<a class="skip" href="#content">İçeriğe geç</a>
+<header><nav aria-label="Ana menü"><a class="brand" href="/"><span class="portal-monogram" aria-hidden="true">N</span><b>Nesillerin Eğitimi<br>ve Farkındalık Derneği</b></a>
+<details class="mobile-menu"><summary>Menü</summary><div>@await Html.PartialAsync("_Nav")</div></details>
+<div class="desktop-menu">@await Html.PartialAsync("_Nav")</div><a class="outline panel-link" href="@(User.Identity?.IsAuthenticated == true ? "/panelim" : "/giris")">@(User.Identity?.IsAuthenticated == true ? "Panelim" : "Giriş Yap")</a></nav></header>
+<main id="content">@RenderBody()</main>
+<footer><div class="wrap foot"><a class="brand" href="/"><span class="portal-monogram" aria-hidden="true">N</span><b>Nesillerin Eğitimi<br>ve Farkındalık Derneği</b></a><div><strong>Öğrenmeye ve paylaşmaya sen de katıl.</strong><div class="foot-links">@await Html.PartialAsync("_Nav")</div></div><div><a class="button" href="/gencler#gonulluluk">Gönüllülük</a> <a class="footer-privacy" href="/iletisim/gizlilik">Gizlilik</a> <a class="footer-privacy" href="/icerik-kaynaklari">İçerik kaynakları</a></div></div></footer>
+<script src="/portal.js" defer></script></body></html>

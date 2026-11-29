@@ -1,0 +1,67 @@
+@model EditContent
+@{
+string kind=ViewBag.Kind;
+string? id=ViewBag.Id;
+bool instructor=User.IsInRole("Instructor") && !User.IsInRole("Admin") && !User.IsInRole("Editor");
+ViewBag.Title=id is null ? "Yeni içerik" : "İçeriği düzenle";
+var oldLessons = Model.Lessons.Length==0 ? new[]{new LessonInput()} : Model.Lessons;
+}
+<div class="wrap block"><a href="/yonetim/@kind">İçerik listesine dön</a><h1>@ViewBag.Title</h1>
+<form class="form-card wide stack-form" asp-controller="Admin" asp-action="Edit" asp-route-kind="@kind" asp-route-id="@id" method="post">
+<div asp-validation-summary="All" class="form-errors"></div>
+<label asp-for="Title">Başlık</label><input asp-for="Title" required maxlength="160">
+<label asp-for="Summary">Açıklama</label><textarea asp-for="Summary" rows="4" maxlength="4000" required></textarea>
+<label asp-for="Image">Kapak görseli bağlantısı</label><input asp-for="Image" placeholder="https://… veya /media/…">
+@if(kind=="egitim")
+{
+<label asp-for="Category">Konu</label><input asp-for="Category" required>
+<label asp-for="Audience">Hedef kitle</label><input asp-for="Audience" required>
+<label asp-for="Level">Düzey</label><select asp-for="Level"><option>Başlangıç</option><option>Gelişim</option><option>İleri</option></select>
+<label asp-for="Format">İçerik biçimi</label><select asp-for="Format"><option>Video eğitim</option><option>Uygulama programı</option><option>Kayıtlı seminer</option></select>
+<label asp-for="Duration">Tahmini süre (dakika)</label><input asp-for="Duration" type="number" min="1">
+<label asp-for="Author">Eğitmen veya hazırlayan</label><input asp-for="Author">
+<label asp-for="Extra">Öğrenme kazanımları</label><textarea asp-for="Extra" rows="3"></textarea>
+<label><input asp-for="RequiresEnrollment"> Katılım kaydı gerektirir</label><p>Kayıtlı eğitim için ders dosyalarını Medya bölümünden özel olarak yükleyin.</p>
+<h2>Dersler</h2><div id="lesson-fields">
+@for(var i=0;i<oldLessons.Length;i++){
+ var l=oldLessons[i];
+ <fieldset class="lesson-editor"><legend>Ders</legend>
+ <label>Başlık <input name="Lessons[@i].Title" value="@l.Title" required maxlength="160"></label>
+ <label>Modül <input name="Lessons[@i].Module" value="@l.Module" maxlength="120"></label>
+ <label>Uygulama <textarea name="Lessons[@i].Prompt" maxlength="4000">@l.Prompt</textarea></label>
+ <label>Video bağlantısı (MP4) <input name="Lessons[@i].Video" value="@l.Video"></label>
+ <label>Materyal bağlantısı (PDF) <input name="Lessons[@i].Material" value="@l.Material"></label>
+ <label>Altyazı bağlantısı (VTT) <input name="Lessons[@i].Captions" value="@l.Captions"></label>
+ <label>Ders metni <textarea name="Lessons[@i].Transcript" maxlength="6000" rows="4">@l.Transcript</textarea></label>
+ </fieldset>
+}
+</div><button type="button" id="add-lesson">Ders ekle</button>
+<script src="/admin.js" defer></script>
+}
+else if(kind=="kaynak")
+{
+<label asp-for="Category">Kaynak türü</label><select asp-for="Category" required><option value="">Seçin</option>@foreach(var type in new[]{"Rehberler","Etkinlik Planları","Videolar","Sunumlar","Raporlar"}){<option>@type</option>}</select>
+<label asp-for="CourseId">İlgili eğitim</label><select asp-for="CourseId"><option value="">Yok</option>@foreach(var course in Store.Entries("egitim")){using var json = System.Text.Json.JsonDocument.Parse(course.Json);<option value="@course.Id">@json.RootElement.GetProperty("Title").GetString()</option>}</select>
+<label asp-for="ProjectId">İlgili proje</label><select asp-for="ProjectId"><option value="">Yok</option>@foreach(var project in Store.Entries("proje")){using var json = System.Text.Json.JsonDocument.Parse(project.Json);<option value="@project.Id">@json.RootElement.GetProperty("Title").GetString()</option>}</select>
+<label asp-for="File">Dosya bağlantısı</label><input asp-for="File">
+<label asp-for="Format">Dil</label><input asp-for="Format" placeholder="Türkçe">
+<label asp-for="Author">Hazırlayan</label><input asp-for="Author">
+<label asp-for="Extra">Kullanım ve paylaşım bilgileri</label><textarea asp-for="Extra" rows="3"></textarea>
+}
+else if(kind=="proje")
+{
+<label asp-for="Category">Proje durumu</label><select asp-for="Category"><option>Devam Eden</option><option>Tamamlanan</option><option>Örnek proje</option></select>
+<label asp-for="Extra">Faaliyetler</label><textarea asp-for="Extra" rows="3"></textarea>
+<label asp-for="Partners">İş birlikleri</label><textarea asp-for="Partners" rows="3"></textarea>
+<label asp-for="Gallery">Galeri görselleri (satır başına bir bağlantı)</label><textarea asp-for="Gallery" rows="3"></textarea>
+}
+else
+{
+<label asp-for="Category">Duyuru türü</label><select asp-for="Category">@foreach(var type in new[]{"Haber","Etkinlik","Gönüllülük","Deneyim"}){<option>@type</option>}</select>
+<label asp-for="Date">Etkinlik veya yayın tarihi</label><input asp-for="Date" type="date">
+<label asp-for="Deadline">Son başvuru tarihi</label><input asp-for="Deadline" type="date">
+}
+<label asp-for="State">Yayın durumu</label><select asp-for="State"><option>Taslak</option><option>İncelemede</option>@if(!instructor){<option>Yayımlandı</option>}</select>
+@if(!instructor && kind!="duyuru"){<label><input asp-for="Featured"> Ana sayfada öne çıkar</label>}
+<button>Kaydet</button>
+</form></div>

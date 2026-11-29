@@ -1,0 +1,12 @@
+@model Resource[]
+@{ViewBag.Title="Kaynak Kütüphanesi";}
+<div class="wrap block"><div class="crumb"><a href="/">Ana Sayfa</a> / Kaynaklar</div><h1>Kaynak Kütüphanesi</h1><p>Eğitim ve proje materyallerini keşfedin.</p>
+<form class="filters" action="/kaynaklar"><input name="q" value="@ViewBag.Query" aria-label="Kaynak ara" placeholder="Kaynak ara…">
+<select name="tur" aria-label="İçerik türü"><option value="">Tüm türler</option>@foreach(var item in new[]{"Rehberler","Etkinlik Planları","Videolar","Sunumlar","Raporlar"}){<option selected="@(item==(string?)ViewBag.Type)">@item</option>}</select>
+<select name="konu" aria-label="Konu"><option value="">Tüm konular</option>@foreach(var item in Store.Courses){<option selected="@(item.Topic==(string?)ViewBag.Topic)">@item.Topic</option>}</select>
+<select name="proje" aria-label="İlgili proje"><option value="">Tüm projeler</option>@foreach(var item in Store.Projects){<option value="@item.Id" selected="@(item.Id==(string?)ViewBag.Project)">@item.Title</option>}</select>
+<select name="dil" aria-label="Dil"><option value="">Tüm diller</option>@foreach(var language in Store.Resources.Select(r=>r.Language).Distinct()){<option selected="@(language==(string?)ViewBag.Language)">@language</option>}</select>
+<select name="gorunum" aria-label="Görünüm"><option value="kart">Kart görünümü</option><option value="liste" selected="@((bool)ViewBag.List)">Liste görünümü</option></select><button>Uygula</button></form>
+<p>@Model.Length kaynak bulundu. <a href="/kaynaklar">Temizle</a></p>
+@if(Model.Length == 0){<p>Bu filtrelerle eşleşen kaynak bulunamadı.</p>}
+@await Html.PartialAsync("_Resources",Model)</div>

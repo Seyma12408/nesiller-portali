@@ -1,0 +1,20 @@
+@model Submission[]
+@{ViewBag.Title="Başvurular"; Dictionary<string,string?> students=ViewBag.Students;}
+<div class="wrap block"><div class="admin-heading"><div><h1>Başvurular</h1><p>Etkinlik ve gönüllülük başvurularını incele.</p></div></div>
+<section class="admin-surface">
+<form class="admin-filters" action="/yonetim/basvurular"><select name="durum" aria-label="Başvuru durumuna göre filtrele"><option value="">Tüm durumlar</option>@foreach(var state in ContentStore.SubmissionStates){<option selected="@((string?)ViewBag.State==state)">@state</option>}</select><button>Filtrele</button></form>
+@if(Model.Length==0){<p class="admin-empty">Gösterilecek başvuru yok.</p>}
+else{
+<div class="table-wrap"><table><thead><tr><th>Başvuran</th><th>Fırsat ve başvuru metni</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>
+@foreach(var item in Model){
+<tr><td>@students.GetValueOrDefault(item.UserId)<br><small>@item.Created.AddHours(3).ToString("dd.MM.yyyy HH:mm")</small></td>
+<td><strong>@(Store.Notices.SingleOrDefault(n=>n.Id==item.Opportunity)?.Title ?? "Arşivlenmiş fırsat")</strong>
+<details><summary>Başvuru metni</summary><p class="preserve-lines">@item.Motivation</p></details></td>
+<td><span class="status-tag @AdminPanel.Badge(item.Status)">@item.Status</span></td>
+<td><form asp-controller="Admin" asp-action="SubmissionStatus" method="post">
+<input name="userId" type="hidden" value="@item.UserId"><input name="opportunity" type="hidden" value="@item.Opportunity">
+<select name="status" aria-label="Başvuru durumu">@foreach(var state in ContentStore.SubmissionStates){<option selected="@(state==item.Status)">@state</option>}</select>
+<button>Güncelle</button></form></td></tr>
+}
+</tbody></table></div>
+}</section></div>

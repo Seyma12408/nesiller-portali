@@ -1,0 +1,17 @@
+@model Microsoft.AspNetCore.Identity.IdentityUser[]
+@inject Microsoft.AspNetCore.Identity.UserManager<Microsoft.AspNetCore.Identity.IdentityUser> Users
+@{ViewBag.Title="Kullanıcılar";}
+<div class="wrap block"><h1>Kullanıcılar</h1>
+<div class="table-wrap"><table><thead><tr><th>Hesap</th><th>Yetki</th></tr></thead><tbody>
+@foreach(var account in Model)
+{
+ var roles=await Users.GetRolesAsync(account);
+ <tr><td>@account.Email</td><td>
+ @if(roles.Contains("Admin")){<span>Yönetici</span>}
+ else{
+ <form asp-controller="Admin" asp-action="SetRole" method="post"><input name="id" value="@account.Id" type="hidden">
+ <select name="role" aria-label="Rol"><option value="Student">Öğrenci</option><option value="Editor" selected="@roles.Contains("Editor")">Editör</option><option value="Instructor" selected="@roles.Contains("Instructor")">Eğitmen</option></select>
+ <button>Güncelle</button></form>
+ }</td></tr>
+}
+</tbody></table></div></div>

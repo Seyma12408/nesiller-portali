@@ -1,0 +1,21 @@
+@model Course[]
+@{ ViewBag.Title = "Eğitim Portalı"; }
+<div class="wrap block">
+<div class="crumb"><a href="/">Ana Sayfa</a> / Eğitimler</div>
+<div class="section-head"><div><h1>Eğitim Portalı</h1><p>Daha bilinçli, daha kapsayıcı, daha güçlü nesiller için.</p></div></div>
+<div class="catalog">
+<form class="catalog-filter" action="/egitimler">
+<h2>Filtreler</h2>
+<label for="course-search">Eğitim ara</label><input id="course-search" name="q" value="@ViewBag.Query" placeholder="Eğitim adı veya konu">
+<label for="course-topic">Konu</label><select id="course-topic" name="konu"><option value="">Tüm konular</option>@foreach(var topic in Store.Courses.Select(c=>c.Topic).Distinct()){<option selected="@(topic == (string?)ViewBag.Topic)">@topic</option>}</select>
+<label for="course-audience">Hedef kitle</label><select id="course-audience" name="hedef"><option value="">Tüm gruplar</option>@foreach(var audience in Store.Courses.Select(c=>c.Audience).Distinct()){<option selected="@(audience == (string?)ViewBag.Audience)">@audience</option>}</select>
+<label for="course-level">Düzey</label><select id="course-level" name="duzey"><option value="">Tüm düzeyler</option>@foreach(var level in Store.Courses.Select(c=>c.Level).Distinct()){<option selected="@(level==(string?)ViewBag.Level)">@level</option>}</select>
+<label for="course-format">İçerik biçimi</label><select id="course-format" name="bicim"><option value="">Tüm biçimler</option>@foreach(var format in Store.Courses.Select(c=>c.Format).Distinct()){<option selected="@(format==(string?)ViewBag.Format)">@format</option>}</select>
+<label for="course-duration">Süre</label><select id="course-duration" name="sure"><option value="">Tüm süreler</option><option value="kisa" selected="@((string?)ViewBag.Duration=="kisa")">60 dakika ve altı</option><option value="uzun" selected="@((string?)ViewBag.Duration=="uzun")">60 dakika üzeri</option></select>
+<label for="course-sort">Sırala</label><select id="course-sort" name="sirala"><option value="">Öne çıkanlar</option><option value="ad" selected="@((string?)ViewBag.Sort=="ad")">Ada göre</option></select>
+<button>Filtrele</button><a href="/egitimler">Filtreleri temizle</a>
+</form>
+<div><p class="count">@Model.Length eğitim bulundu.</p>
+@if(Model.Length==0){<p>Bu filtrelerle eşleşen eğitim bulunamadı. Filtreleri azaltabilir veya <a href="/egitimler">tüm eğitimleri inceleyebilirsiniz</a>.</p>}
+@await Html.PartialAsync("_Cards", Model)</div>
+</div></div>

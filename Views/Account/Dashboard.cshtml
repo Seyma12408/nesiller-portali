@@ -1,0 +1,27 @@
+@model DashboardModel
+@{ViewBag.Title = "Panelim";}
+<div class="wrap block"><div class="section-head"><h1>Panelim</h1><form asp-controller="Account" asp-action="Logout" method="post"><button>Çıkış yap</button></form></div>
+<p>@User.Identity?.Name</p>
+@if(TempData["Message"] is string message){<p role="status">@message</p>}
+<div class="tabs"><a href="#egitimler">Eğitimlerim</a><a href="#basvurular">Başvurularım</a><a href="#kaydedilenler">Kaydettiğim Kaynaklar</a><a href="#bildirimler">Bildirimler</a><a href="/profil">Profilim</a>
+@if(User.IsInRole("Admin") || User.IsInRole("Editor") || User.IsInRole("Instructor")){<a href="/yonetim">İçerik Yönetimi</a>}
+</div>
+<section id="egitimler"><h2>Eğitimlerim</h2>
+@if(Model.Enrolled is {Length: > 0}){<h3>Kayıtlı olduğum eğitimler</h3><ul>@foreach(var course in Model.Enrolled){<li><a href="/egitimler/@course.Id">@course.Title</a></li>}</ul>}
+@foreach(var group in Model.Studies.GroupBy(x=>x.CourseId)){
+ var course = Model.Courses.SingleOrDefault(c=>c.Id==group.Key);
+ if(course is null) continue;
+ var records = group.Where(x=>x.Number<=course.Lessons.Length).ToArray();
+ if(records.Length==0) continue;
+ <article class="card progress-card"><div class="card-body"><h3>@course.Title</h3><p>@records.Count(x=>x.Complete) / @course.Lessons.Length ders tamamlandı</p><a class="button" href="/egitimler/@course.Id/ders/@records[0].Number">Kaldığın yerden devam et</a></div></article>
+}
+@if(Model.Studies.Length==0){<p>İlerleme kaydetmek için <a href="/egitimler">bir eğitim seç</a>.</p>}</section>
+<section id="basvurular"><h2>Başvurularım</h2>
+@if(Model.Submissions.Length==0){<p>Henüz başvurunuz yok.</p>}
+<ul>@foreach(var item in Model.Submissions){<li><strong>@(Model.Notices.SingleOrDefault(n=>n.Id==item.Opportunity)?.Title ?? "Arşivlenmiş fırsat")</strong> · @item.Status</li>}</ul></section>
+<section id="kaydedilenler"><h2>Kaydettiğim Kaynaklar</h2>
+@if(Model.Saved.Length==0){<p>Henüz kayıtlı kaynak yok.</p>}
+@foreach(var resource in Model.Saved){<div class="actions"><a href="/kaynaklar/@resource.Id">@resource.Title</a><form asp-controller="Account" asp-action="Bookmark" method="post"><input type="hidden" name="id" value="@resource.Id"><button name="remove" value="true" class="outline">Kaldır</button></form></div>}</section>
+<section id="bildirimler"><h2>Bildirimler</h2>
+@await Html.PartialAsync("_Notices",Model.Notices.OrderByDescending(n=>n.Date).Take(4).ToArray())</section>
+</div>

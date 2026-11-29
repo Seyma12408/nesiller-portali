@@ -1,0 +1,11 @@
+@model AccountEmailForm
+@{bool confirmation=ViewBag.Confirmation is true; ViewBag.Title=confirmation ? "E-posta doğrulama" : "Parolamı unuttum";}
+<div class="wrap block"><div class="form-card"><h1>@ViewBag.Title</h1>
+@if(ViewBag.Sent is true){<p role="status">Uygun bir hesap varsa e-postanıza işlem bağlantısı gönderilecektir.</p>}
+else{
+<form class="stack-form" asp-controller="Account" asp-action="@(confirmation ? "ConfirmRequest" : "Forgot")" method="post">
+<div asp-validation-summary="All" class="form-errors"></div>
+<label asp-for="Email">E-posta</label><input asp-for="Email" autocomplete="email" required>
+<button>Bağlantı gönder</button></form>}
+<p><a href="/giris">Giriş ekranına dön</a></p>
+</div></div>

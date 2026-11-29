@@ -1,0 +1,38 @@
+@model Course
+@{ int n = ViewBag.Number; var lesson = Model.Lessons[n-1]; ViewBag.Title = lesson.Title; bool signedIn = User.Identity?.IsAuthenticated == true; int[] completed = ViewBag.Completed ?? Array.Empty<int>(); var video = Model.Media(n, true); var material = Model.Media(n, false); var captions = lesson.Captions;
+    if (Model.RequiresEnrollment) {
+        string endpoint = $"/egitimler/{Model.Id}/ders/{n}/dosya";
+        if (video != null) video = endpoint + "/video";
+        if (material != null) material = endpoint + "/pdf";
+        if (captions != null) captions = endpoint + "/altyazi";
+    } }
+<div class="wrap block" data-course="@(signedIn ? null : Model.Id)" data-lesson="@n">
+<div class="crumb"><a href="/">Ana Sayfa</a> / <a href="/egitimler">Eğitimler</a> / <a href="/egitimler/@Model.Id">@Model.Title</a></div>
+<h1>@Model.Title</h1><p>@lesson.Title</p>
+<div class="split lesson-layout">@if (video != null)
+{
+<video poster="@Model.CoverUrl" controls playsinline preload="metadata" aria-label="@lesson.Title" src="@video">
+@if(captions != null){<track kind="captions" src="@captions" srclang="tr" label="Türkçe">}
+</video>
+}
+else{<p>Bu dersin videosu henüz eklenmedi.</p>}
+<aside><h2>Ders Listesi</h2><ol>@for(var i=0;i<Model.Lessons.Length;i++){<li>@if(i == 0 || Model.Lessons[i].Module != Model.Lessons[i-1].Module){<small>@Model.Lessons[i].Module</small>}<a class="@(completed.Contains(i+1) ? "done" : "")" data-lesson-link="@(i+1)" aria-current="@(i+1==n?"page":"false")" href="/egitimler/@Model.Id/ders/@(i+1)">@Model.Lessons[i].Title</a></li>}</ol></aside></div>
+<div class="tabs" aria-label="Ders bölümleri"><a href="#hakkinda">Ders Hakkında</a><a href="#materyaller">Materyaller</a><a href="#uygulama">Uygulama</a></div>
+<section id="hakkinda"><h2>Ders Hakkında</h2><p>@Model.Summary</p></section>
+@if(lesson.Transcript != null){<details class="lesson-transcript"><summary>Dersin yazılı anlatımını aç</summary><p class="preserve-lines">@lesson.Transcript</p></details>}
+<section id="materyaller"><h2>Materyaller</h2>@if(material != null){<a class="outline" href="@material" download>Etkinlik kartını indir (PDF)</a>}else{<p>Materyal henüz eklenmedi.</p>}</section>
+<section id="uygulama"><h2>Uygulama</h2><p>@lesson.Prompt</p></section>
+<div class="actions">
+@if(n>1){<a class="outline" href="/egitimler/@Model.Id/ders/@(n-1)">Önceki ders</a>}
+@if (signedIn)
+{
+<form asp-controller="Account" asp-action="Track" method="post">
+<input type="hidden" name="id" value="@Model.Id"><input type="hidden" name="number" value="@n">
+@if(!completed.Contains(n)){<button name="complete" value="true">Dersi tamamladım</button>}
+<button class="outline" name="complete" value="false">Derse yer işareti koy</button>
+</form>
+}
+else{<button type="button" id="lesson-complete" hidden>Dersi tamamladım</button><a href="/giris?returnUrl=@Uri.EscapeDataString(Context.Request.Path.Value!)">Hesabımda takip et</a>}
+@if(n<Model.Lessons.Length){<a class="button" href="/egitimler/@Model.Id/ders/@(n+1)">Sonraki ders</a>}else{<a class="outline" href="/egitimler">Eğitim kataloğuna dön</a>}
+<span id="lesson-status" role="status"></span></div>
+</div>

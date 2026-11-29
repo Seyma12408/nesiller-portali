@@ -1,0 +1,13 @@
+@model ContactInput
+@inject IConfiguration Settings
+@{ViewBag.Title="İletişim";}
+<div class="wrap block"><h1>İletişim</h1>
+@if(Settings["Portal:ContactEmail"] is string email){<p><a href="mailto:@email">@email</a></p>}
+@if(TempData["Message"] is string message){<p role="status">@message</p>}
+<form class="form-card stack-form" asp-controller="Contact" asp-action="Send" method="post">
+<div asp-validation-summary="All" class="form-errors"></div>
+<label asp-for="Name">Adınız</label><input asp-for="Name" maxlength="120" autocomplete="name" required>
+<label asp-for="Email">E-posta</label><input asp-for="Email" autocomplete="email" required>
+<label asp-for="Message">Mesajınız</label><textarea asp-for="Message" rows="5" maxlength="2000" required></textarea>
+<p>Mesajınız ve e-posta adresiniz yanıt verebilmesi için dernek ekibine iletilir. <a href="/iletisim/gizlilik">Gizlilik bilgileri</a></p>
+<button>Mesaj gönder</button></form></div>

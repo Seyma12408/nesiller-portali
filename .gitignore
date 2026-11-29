@@ -1,0 +1,21 @@
+bin/
+obj/
+.vs/
+*.user
+App_Data/
+wwwroot/media/icerik-*
+
+OzelMedya/icerik-*
+
+# Geliştiriciye ait bağlantı ve e-posta ayarları
+.env
+.env.*
+appsettings.Development.json
+appsettings.Production.json
+*.pfx
+*.pem
+*.key
+*.db
+*.db-shm
+*.db-wal
+*.eml

@@ -1,0 +1,11 @@
+@model AdminActivity[]
+@{ViewBag.Title="İşlem Günlüğü";}
+<div class="wrap block"><div class="admin-heading"><div><h1>İşlem Günlüğü</h1><p>Son 100 içerik, başvuru ve yetki değişikliği.</p></div></div>
+<div class="admin-surface">
+@if(Model.Length==0){<p class="admin-empty">Henüz kayıtlı işlem yok.</p>}
+else{
+<div class="table-wrap"><table><thead><tr><th>Tarih ve saat (TSİ)</th><th>Kullanıcı</th><th>İşlem</th><th>Ayrıntı</th></tr></thead><tbody>
+@foreach(var item in Model){<tr><td>@item.Created.AddHours(3).ToString("dd.MM.yyyy HH:mm")</td><td>@item.Actor</td><td><span class="status-tag neutral">@item.Action</span></td><td>@item.Target</td></tr>}
+</tbody></table></div>
+}
+</div></div>

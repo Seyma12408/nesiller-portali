@@ -1,0 +1,10 @@
+@model Course[]
+<div class="grid">
+@foreach (var c in Model)
+{
+ <article class="card"><a class="cover-link" href="/egitimler/@c.Id" aria-label="@c.Title"><img width="720" height="400" src="@c.CoverUrl" alt=""><span class="play" aria-hidden="true">▶</span></a>
+ <div class="card-body"><small>@c.Topic</small><h3><a href="/egitimler/@c.Id">@c.Title</a></h3><p>@c.Summary</p>
+ @if (Context.Request.Path != "/") { <p class="muted">@c.Audience · @c.Level · @c.Lessons.Length ders @if(c.Duration is int minutes){<span>· @minutes dk</span>}</p><a class="button" href="/egitimler/@c.Id">Eğitimi incele</a> }
+ </div></article>
+}
+</div>

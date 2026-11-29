@@ -1,0 +1,11 @@
+@model Notice
+@{ViewBag.Title=Model.Title;}
+<div class="wrap block reading"><div class="crumb"><a href="/">Ana Sayfa</a> / <a href="/haberler">Haberler ve Etkinlikler</a></div><small>@Model.Category @Model.Date?.ToString("dd.MM.yyyy")</small><h1>@Model.Title</h1>
+@if(Model.Image!=null){<img class="project-banner" src="@Model.Image" alt="">}
+<p class="preserve-lines">@Model.Summary</p>
+@if(Model.Deadline is DateOnly deadline && Model.Category is "Gönüllülük" or "Etkinlik")
+{
+ if(deadline>=PortalTime.Today){<a class="button" href="/basvuru/@Model.Id">Başvur</a><p>Son başvuru @deadline.ToString("dd.MM.yyyy")</p>}
+ else{<p>Başvuru kapandı.</p>}
+}
+</div>

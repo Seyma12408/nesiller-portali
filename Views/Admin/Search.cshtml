@@ -1,0 +1,4 @@
+@model AdminListItem[]
+@{ViewBag.Title="İçerik araması";}
+<div class="wrap block"><div class="admin-heading"><div><h1>İçerik araması</h1><p>@ViewBag.Query · @Model.Length sonuç</p></div></div>
+<div class="admin-surface">@await Html.PartialAsync("_ContentTable",Model)</div></div>

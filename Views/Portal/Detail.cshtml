@@ -1,0 +1,18 @@
+@model Course
+@{ ViewBag.Title = Model.Title; }
+<div class="wrap block">
+<div class="crumb"><a href="/">Ana Sayfa</a> / <a href="/egitimler">Eğitim Portalı</a></div>
+<section class="split"><div><small>@Model.Topic</small><h1>@Model.Title</h1><p>@Model.Summary</p>
+<p>@Model.Audience · @Model.Level · @Model.Format</p>
+<p>@Model.Lessons.Length ders · @Enumerable.Range(1, Model.Lessons.Length).Count(i=>Model.Media(i,false)!=null) materyal · @(Model.RequiresEnrollment ? "Kayıt gerekli" : "Açık erişim") @if(Model.Duration is int minutes){<span>· @minutes dk</span>}</p>
+@if(ViewBag.CanStudy is true){<a class="button" href="/egitimler/@Model.Id/ders/1">Eğitime başla</a>}
+else if(User.Identity?.IsAuthenticated==true){<form asp-controller="Account" asp-action="Enroll" asp-route-id="@Model.Id" method="post"><button>Eğitime kaydol</button></form>}
+else{<a class="button" href="/giris?returnUrl=@Uri.EscapeDataString(Context.Request.Path.Value!)">Kaydolmak için giriş yap</a>}</div><img class="cover" src="@Model.CoverUrl" alt=""></section>
+@if(Model.Outcomes != null){<h2>Neler öğreneceksiniz?</h2><p class="preserve-lines">@Model.Outcomes</p>}
+<h2>Eğitim içeriği</h2><ol>
+@for(var i=0;i<Model.Lessons.Length;i++){<li>@if(i==0 || Model.Lessons[i].Module!=Model.Lessons[i-1].Module){<small>@Model.Lessons[i].Module</small>}<a href="/egitimler/@Model.Id/ders/@(i+1)">@Model.Lessons[i].Title</a></li>}
+</ol>
+@if(Model.Instructor != null){<h2>Eğitmen</h2><p>@Model.Instructor</p>}
+@{var related = Store.Resources.Where(r=>r.CourseId==Model.Id).ToArray();}
+@if(related.Length>0){<h2>İlgili kaynaklar</h2>@await Html.PartialAsync("_Resources", related)}
+</div>

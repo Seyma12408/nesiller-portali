@@ -1,0 +1,39 @@
+@model AdminDashboard
+@{
+    ViewBag.Title = "Genel Bakış";
+    var total = Model.Counts.Sum(x => x.Count);
+}
+<div class="wrap block">
+<div class="admin-heading dashboard-heading"><div><h1>Genel Bakış</h1><p>Yayın durumlarını ve son başvuruları takip et.</p></div><a class="button" href="/yonetim/egitim/duzenle">＋ Eğitim ekle</a></div>
+<div class="admin-metrics">
+@foreach(var state in ContentStore.States.Reverse())
+{
+    var count = Model.Counts.Where(x => x.State == state).Sum(x => x.Count);
+    <article class="admin-metric"><span class="status-tag @AdminPanel.Badge(state)">@state</span><strong>@count</strong><span>İçerik</span></article>
+}
+@if(Model.PendingSubmissions is int pending){
+<a class="admin-metric admin-metric-link" href="/yonetim/basvurular"><span class="status-tag info">Yeni başvurular</span><strong>@pending</strong><span>İlk değerlendirmeyi bekliyor</span></a>
+}
+</div>
+<div class="admin-dashboard-grid">
+<section class="admin-surface"><h2>İçerik dağılımı</h2><p class="admin-muted">@total toplam kayıt</p>
+<div class="distribution">
+@foreach(var item in AdminPanel.Content)
+{
+    if (Model.PendingSubmissions is null && item.Key is "proje" or "duyuru") continue;
+    var count = Model.Counts.Where(x=>x.Kind==item.Key).Sum(x=>x.Count);
+    <div><div class="distribution-label"><a href="/yonetim/@item.Key">@item.Label</a><strong>@count</strong></div><meter min="0" max="@(Math.Max(1,total))" value="@count" aria-label="@item.Label">@count</meter></div>
+}
+</div></section>
+@if(Model.PendingSubmissions is not null){
+<section class="admin-surface"><div class="section-head"><h2>Son başvurular</h2><a href="/yonetim/basvurular">Tüm başvurular</a></div>
+@if(Model.RecentSubmissions.Length==0){<p class="admin-empty">Henüz başvuru yok.</p>}
+else{
+<div class="table-wrap"><table><thead><tr><th>Fırsat</th><th>Tarih</th><th>Durum</th></tr></thead><tbody>
+@foreach(var item in Model.RecentSubmissions){
+<tr><td>@(Store.Notices.FirstOrDefault(n=>n.Id==item.Opportunity)?.Title ?? "Arşivlenmiş fırsat")</td><td>@item.Created.AddHours(3).ToString("dd.MM.yyyy")</td><td><span class="status-tag @AdminPanel.Badge(item.Status)">@item.Status</span></td></tr>
+}
+</tbody></table></div>
+}</section>
+}
+</div></div>

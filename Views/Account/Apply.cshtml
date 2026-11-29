@@ -1,0 +1,14 @@
+@model Notice
+@{ViewBag.Title = "Başvuru";}
+<div class="wrap block"><a href="/haberler/@Model.Id">@Model.Title</a><h1>Başvuru</h1><p>@Model.Summary</p>
+@if(Model.Deadline is DateOnly deadline && deadline >= PortalTime.Today)
+{
+<form class="stack-form form-card" asp-controller="Account" asp-action="Apply" asp-route-id="@Model.Id" method="post">
+<div asp-validation-summary="All" class="form-errors"></div>
+<p>Son başvuru tarihi <strong>@deadline.ToString("dd.MM.yyyy")</strong></p>
+<label for="motivation">Neden katılmak istiyorsunuz?</label><textarea id="motivation" name="motivation" rows="5" maxlength="1500" required>@(Context.Request.HasFormContentType ? Context.Request.Form["motivation"].ToString() : "")</textarea>
+<label><input type="checkbox" name="confirmed" value="true" required> Başvuru metnimin bu fırsat için dernek ekibi tarafından incelenmesini onaylıyorum.</label>
+<button>Başvuruyu gönder</button></form>
+}
+else{<p>Bu başvuru kapandı.</p>}
+</div>

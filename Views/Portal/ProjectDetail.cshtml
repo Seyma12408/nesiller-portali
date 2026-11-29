@@ -1,0 +1,14 @@
+@model Project
+@{ViewBag.Title=Model.Title; string selected=ViewBag.Section;}
+<div class="wrap block"><div class="crumb"><a href="/">Ana Sayfa</a> / <a href="/projeler">Projeler</a></div><h1>@Model.Title</h1><p>@Model.Summary</p>
+<img class="project-banner" src="@Model.ImageUrl" alt="">
+<nav class="tabs" aria-label="Proje bölümleri">@foreach(var t in new[]{("genel","Genel Bakış"),("faaliyetler","Faaliyetler"),("ciktilar","Proje Çıktıları"),("galeri","Galeri"),("is-birlikleri","İş Birlikleri")}){<a class="@(t.Item1==selected?"active":"")" href="?bolum=@t.Item1">@t.Item2</a>}</nav>
+@switch(selected)
+{
+case "ciktilar": <h2>Proje Çıktıları</h2><p>Proje kapsamında hazırlanan örnek materyaller.</p>@await Html.PartialAsync("_Resources",Store.Outputs(Model.Id).ToArray()) break;
+case "faaliyetler": <h2>Faaliyetler</h2><p>@(Model.Activities ?? "Bu proje için faaliyet takvimi henüz paylaşılmadı.")</p> break;
+case "galeri": <h2>Galeri</h2>@if(Model.Gallery is {Length: > 0}){<div class="grid gallery">@foreach(var photo in Model.Gallery){<img src="@photo" alt="@Model.Title proje galerisi"></img>}</div>}else{<p>Onaylı proje fotoğrafları henüz paylaşılmadı.</p>} break;
+case "is-birlikleri": <h2>İş Birlikleri</h2><p>@(Model.Partners ?? "İş birliği bilgileri henüz paylaşılmadı.")</p> break;
+default: <h2>Genel Bakış</h2><p>@Model.Summary</p><a class="button" href="?bolum=ciktilar">Çıktılara ulaş</a> break;
+}
+</div>

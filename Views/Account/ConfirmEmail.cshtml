@@ -1,0 +1,6 @@
+@model ResetPasswordForm
+@{ViewBag.Title="E-posta adresini doğrula";}
+<div class="wrap block"><div class="form-card"><h1>@ViewBag.Title</h1>
+<form asp-controller="Account" asp-action="ConfirmEmailPost" method="post">
+<input asp-for="UserId" type="hidden"><input asp-for="Token" type="hidden"><button>E-postamı doğrula</button>
+</form></div></div>

@@ -1,0 +1,7 @@
+@model Project[]
+<div class="grid two">
+@foreach (var p in Model)
+{
+ <article class="card project"><img src="@p.ImageUrl" alt=""><div class="card-body"><small>@p.Status</small><h3><a href="/projeler/@p.Id">@p.Title</a></h3><p>@p.Summary</p><div class="actions"><a class="button" href="/projeler/@p.Id">Projeyi tanı</a><a class="outline" href="/projeler/@p.Id?bolum=ciktilar">Çıktılara ulaş</a></div></div></article>
+}
+</div>

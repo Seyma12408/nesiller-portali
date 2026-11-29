@@ -1,0 +1,8 @@
+@{ ViewBag.Title="Arama sonuçları"; Course[] courses=ViewBag.Courses; Resource[] resources=ViewBag.Resources; Project[] projects=ViewBag.Projects; Notice[] notices=ViewBag.Notices; }
+<div class="wrap block"><h1>Arama sonuçları</h1><form action="/ara"><input name="q" aria-label="Portalda ara" value="@ViewBag.Query"><button>Ara</button></form>
+@if(courses.Length+resources.Length+projects.Length+notices.Length==0){<p>Aramanızla eşleşen içerik bulunamadı.</p>}
+@if(courses.Length>0){<h2>Eğitimler</h2>@await Html.PartialAsync("_Cards",courses)}
+@if(resources.Length>0){<h2>Kaynaklar</h2>@await Html.PartialAsync("_Resources",resources)}
+@if(projects.Length>0){<h2>Projeler</h2>@await Html.PartialAsync("_Projects",projects)}
+@if(notices.Length>0){<h2>Haberler ve Etkinlikler</h2>@await Html.PartialAsync("_Notices",notices)}
+</div>

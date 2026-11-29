@@ -1,0 +1,10 @@
+@model Notice[]
+@if(Model.Length==0){<p>Henüz yayımlanmış duyuru yok.</p>}
+<div class="grid">@foreach(var n in Model){
+<article class="card"><div class="card-body">
+@if(n.Image!=null){<img src="@n.Image" alt="">}
+<small>@n.Category @n.Date?.ToString("dd.MM.yyyy")</small><h3><a href="/haberler/@n.Id">@n.Title</a></h3>
+<p class="excerpt">@n.Summary</p>
+@if(n.Deadline is DateOnly deadline){<p>@(deadline<PortalTime.Today?"Başvuru kapandı":$"Son başvuru {deadline:dd.MM.yyyy}")</p>}
+</div></article>}
+</div>

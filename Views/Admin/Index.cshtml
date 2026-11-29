@@ -1,0 +1,15 @@
+@model AdminListItem[]
+@{string kind=ViewBag.Kind; ViewBag.Title=AdminPanel.Label(kind);}
+<div class="wrap block">
+<div class="admin-heading"><div><h1>@ViewBag.Title</h1><p>İçerikleri ve yayın durumlarını yönet.</p></div><a class="button" href="/yonetim/@kind/duzenle">＋ Yeni kayıt</a></div>
+@if(TempData["Message"] is string message){<p class="admin-feedback" role="status">@message</p>}
+<div class="admin-surface">
+<form class="admin-filters" action="/yonetim/@kind">
+<input name="q" type="search" aria-label="Başlığa göre filtrele" placeholder="Başlığa göre filtrele…" value="@ViewBag.Query">
+<select name="durum" aria-label="Yayın durumu"><option value="">Tüm durumlar</option>@foreach(var state in ContentStore.States){<option selected="@(state==(string?)ViewBag.State)">@state</option>}</select>
+<button>Filtrele</button>
+@if(!string.IsNullOrEmpty((string?)ViewBag.Query) || !string.IsNullOrEmpty((string?)ViewBag.State)){<a href="/yonetim/@kind">Temizle</a>}
+</form>
+<p class="admin-muted">@Model.Length kayıt</p>
+@await Html.PartialAsync("_ContentTable",Model)
+</div></div>

@@ -1,0 +1,6 @@
+@{ViewBag.Title="Gizlilik bilgileri";}
+<div class="wrap block reading"><h1>Gizlilik bilgileri</h1>
+<p>Bu portal, oturum açmak için e-posta adresinizi ve hesap bilgilerinizi kullanır. Ders ilerlemesi ile kaydettiğiniz kaynaklar hesabınızla ilişkilendirilir.</p>
+<p>Başvuru sırasında gönderdiğiniz metin ve iletişim formuna yazdığınız bilgiler dernek ekibinde yetkili kullanıcılar tarafından görülebilir. Oturum ve form işlemleri için tarayıcı çerezleri kullanılır.</p>
+@if(ViewBag.ContactEmail is string email){<p>İletişim <a href="mailto:@email">@email</a></p>}
+else{<a href="/iletisim">İletişim formu</a>}</div>

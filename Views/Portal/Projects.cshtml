@@ -1,0 +1,6 @@
+@model Project[]
+@{ViewBag.Title="Projelerimiz";}
+<div class="wrap block"><div class="crumb"><a href="/">Ana Sayfa</a> / Projeler</div><h1>Projelerimiz</h1><p>Dernek çalışmalarını ve bu çalışmalardan doğan kaynakları inceleyin.</p>
+<div class="tabs"><a class="@((ViewBag.Status is null)?"active":"")" href="/projeler">Tüm Projeler</a>@foreach(var s in new[]{"Devam Eden","Tamamlanan","Örnek proje"}){<a class="@((string?)ViewBag.Status==s?"active":"")" href="/projeler?durum=@Uri.EscapeDataString(s)">@s</a>}</div>
+@if(Model.Length==0){<p>Bu durum için proje bulunamadı.</p>}
+@await Html.PartialAsync("_Projects",Model)</div>
