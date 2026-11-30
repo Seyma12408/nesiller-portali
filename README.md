@@ -102,3 +102,15 @@ Yeni işler için `main` üzerinden dal açın, değişikliği küçük commit'l
 | 3 | Test yayını ve SMTP | Şirketin verdiği ayarlarla test adresinde giriş, kayıtlı eğitime erişim ve PDF indirme doğrulanır. Test hesabına doğrulama ve parola sıfırlama e-postası ulaşır. |
 
 İlk ortak kontrol için bir eğitimi **Yönetim** ekranında düzenleyin, bir öğrenci hesabıyla kapsayıcı eğitime kaydolun, videoyu altyazıyla oynatın ve PDF'yi açın.
+
+## v8 yönetim ve tasarımlar
+
+Ana sayfa, eğitim kataloğu, video izleme, kaynak kütüphanesi ve proje çıktıları referans düzenine göre güncellendi. Eğitim fotoğrafları ve ders materyalleri aynı dosyalardan yüklenir.
+
+- **Yönetim → Site Görünümü** üzerinden logo bağlantısını, site adını, ana başlığı, alt başlığı, alt bilgi metnini ve ana sayfada gösterilen bölümleri düzenleyin.
+- Eğitim, kaynak, proje ve duyuru listesinden kayıtları ekleyin, güncelleyin veya arşive taşıyın. Arşivlenen bir kaydı **Arşivlendi** filtresinde bulabilirsiniz. **Taslağa al** işlemi kaydı tekrar düzenlenebilir yapar. Yayımlamak için yayın durumunu tekrar seçin.
+- **Medya** ekranında PDF ve diğer yüklemeler listelenir. Bir içeriğin kullandığı dosyanın bağlantısını değiştirmeden orijinal dosyayı arşivleyemezsiniz. Arşivlenen dosyalar geri alınabilir.
+- **Kullanıcılar ve Yetkiler** üzerinden öğrenci, editör ve eğitmen oluşturabilir, rollerini değiştirebilir veya hesapları askıya alabilirsiniz. Askıya alınan hesapların aktif oturumları iptal edilir.
+- Ders düzenleme ekranından ders ekleyebilir veya ilerleme kayıtlarının sırasını bozmayan dersleri kaldırabilirsiniz.
+
+v7'den yükseltmek için aynı PostgreSQL veritabanına bağlanın. Eski çalıştırma klasöründen kişisel medya yüklemelerini, varsa `App_Data/MediaArchive` arşivini ve özel ders yüklemelerini yeni klasörde eşdeğer konuma kopyalayın. İçerik, kullanıcı hesabı ve yönetim ayarı veritabanında tutulur.

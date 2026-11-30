@@ -12,6 +12,7 @@ public class Credentials
 
 public class EditContent
 {
+    public string? Revision { get; set; }
     [Required, StringLength(160)] public string Title { get; set; } = "";
     [Required, StringLength(4000)] public string Summary { get; set; } = "";
     [StringLength(160)] public string? Category { get; set; }
@@ -37,6 +38,7 @@ public class EditContent
 
 public class LessonInput
 {
+    public int? OriginalNumber { get; set; }
     [StringLength(160)] public string? Title { get; set; }
     [StringLength(4000)] public string? Prompt { get; set; }
     [StringLength(2000)] public string? Video { get; set; }

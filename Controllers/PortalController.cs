@@ -9,7 +9,7 @@ namespace Nesiller.Controllers;
 public class PortalController(ContentStore store, PortalDb db, CourseAccess access) : Controller
 {
     [HttpGet("/")]
-    public IActionResult Index() => View(store.FeaturedCourses.Take(3).ToArray());
+    public IActionResult Index() => View(store.FeaturedCourses.OrderBy(c => c.Id switch { "degerler" => 0, "akran" => 1, "kapsayici" => 2, _ => 3 }).Take(3).ToArray());
 
     [HttpGet("/egitimler")]
     public IActionResult Catalog(string? q, string? konu, string? hedef, string? sirala, string? duzey, string? bicim, string? sure)
@@ -80,18 +80,20 @@ public class PortalController(ContentStore store, PortalDb db, CourseAccess acce
     }
 
     [HttpGet("/kaynaklar")]
-    public IActionResult Resources(string? q, string? tur, string? proje, string? konu, string? gorunum, string? dil)
+    public IActionResult Resources(string? q, string? tur, string? proje, string? konu, string? gorunum, string? dil, string? hedef)
     {
         ViewBag.Query = q;
         ViewBag.Type = tur;
         ViewBag.Project = proje;
         ViewBag.Topic = konu;
         ViewBag.Language = dil;
+        ViewBag.Audience = hedef;
         ViewBag.List = gorunum == "liste";
         var candidates = string.IsNullOrEmpty(proje) ? store.Resources : store.Outputs(proje);
         return View(candidates.Where(item =>
             (string.IsNullOrEmpty(tur) || item.Type == tur) &&
             (string.IsNullOrEmpty(konu) || store.Courses.Any(c => c.Id == item.CourseId && c.Topic == konu)) &&
+            (string.IsNullOrEmpty(hedef) || store.Courses.Any(c => c.Id == item.CourseId && c.Audience == hedef)) &&
             (string.IsNullOrEmpty(dil) || dil == item.Language) &&
             Matches(q, item.Title, item.Summary, item.Author ?? "")).ToArray());
     }
@@ -108,10 +110,11 @@ public class PortalController(ContentStore store, PortalDb db, CourseAccess acce
     }
 
     [HttpGet("/projeler/{id}")]
-    public IActionResult ProjectDetail(string id, string? bolum)
+    public IActionResult ProjectDetail(string id, string? bolum, string? tur)
     {
         var project = store.Projects.SingleOrDefault(p => p.Id == id);
         if (project == null) return NotFound();
+        ViewBag.OutputType = tur;
         ViewBag.Section = bolum is "faaliyetler" or "ciktilar" or "galeri" or "is-birlikleri" ? bolum : "genel";
         return View(project);
     }

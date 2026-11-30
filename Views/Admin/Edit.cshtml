@@ -9,6 +9,7 @@ var oldLessons = Model.Lessons.Length==0 ? new[]{new LessonInput()} : Model.Less
 <div class="wrap block"><a href="/yonetim/@kind">İçerik listesine dön</a><h1>@ViewBag.Title</h1>
 <form class="form-card wide stack-form" asp-controller="Admin" asp-action="Edit" asp-route-kind="@kind" asp-route-id="@id" method="post">
 <div asp-validation-summary="All" class="form-errors"></div>
+<input asp-for="Revision" type="hidden">
 <label asp-for="Title">Başlık</label><input asp-for="Title" required maxlength="160">
 <label asp-for="Summary">Açıklama</label><textarea asp-for="Summary" rows="4" maxlength="4000" required></textarea>
 <label asp-for="Image">Kapak görseli bağlantısı</label><input asp-for="Image" placeholder="https://… veya /media/…">
@@ -25,7 +26,8 @@ var oldLessons = Model.Lessons.Length==0 ? new[]{new LessonInput()} : Model.Less
 <h2>Dersler</h2><div id="lesson-fields">
 @for(var i=0;i<oldLessons.Length;i++){
  var l=oldLessons[i];
- <fieldset class="lesson-editor"><legend>Ders</legend>
+ <fieldset class="lesson-editor"><legend>Ders @(i+1)</legend>
+ <input name="Lessons[@i].OriginalNumber" type="hidden" value="@l.OriginalNumber">
  <label>Başlık <input name="Lessons[@i].Title" value="@l.Title" required maxlength="160"></label>
  <label>Modül <input name="Lessons[@i].Module" value="@l.Module" maxlength="120"></label>
  <label>Uygulama <textarea name="Lessons[@i].Prompt" maxlength="4000">@l.Prompt</textarea></label>
@@ -33,6 +35,7 @@ var oldLessons = Model.Lessons.Length==0 ? new[]{new LessonInput()} : Model.Less
  <label>Materyal bağlantısı (PDF) <input name="Lessons[@i].Material" value="@l.Material"></label>
  <label>Altyazı bağlantısı (VTT) <input name="Lessons[@i].Captions" value="@l.Captions"></label>
  <label>Ders metni <textarea name="Lessons[@i].Transcript" maxlength="6000" rows="4">@l.Transcript</textarea></label>
+ <button class="outline lesson-remove" type="button">Dersi kaldır</button>
  </fieldset>
 }
 </div><button type="button" id="add-lesson">Ders ekle</button>
