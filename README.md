@@ -114,3 +114,18 @@ Ana sayfa, eğitim kataloğu, video izleme, kaynak kütüphanesi ve proje çıkt
 - Ders düzenleme ekranından ders ekleyebilir veya ilerleme kayıtlarının sırasını bozmayan dersleri kaldırabilirsiniz.
 
 v7'den yükseltmek için aynı PostgreSQL veritabanına bağlanın. Eski çalıştırma klasöründen kişisel medya yüklemelerini, varsa `App_Data/MediaArchive` arşivini ve özel ders yüklemelerini yeni klasörde eşdeğer konuma kopyalayın. İçerik, kullanıcı hesabı ve yönetim ayarı veritabanında tutulur.
+
+## Yerel Docker ile açma (5081)
+
+Docker Desktop çalışırken bu klasörde PowerShell açın. İlk kurulumda ayrı bir Docker PostgreSQL veritabanı oluşturulur. Daha önce bu Docker veritabanını başlattıysanız aynı veritabanı parolasını kullanın. Bağlantı biçimiyle uyumluluk için yerel Docker veritabanı parolasında harf ve rakam kullanın.
+
+```powershell
+$env:NESILLER_DB_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'Docker PostgreSQL parolası' -AsSecureString)).Password
+$env:NESILLER_ADMIN_EMAIL = Read-Host 'İlk yönetici e-postası'
+$env:NESILLER_ADMIN_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'İlk yönetici parolası' -AsSecureString)).Password
+docker compose -f compose.local.yaml up --build
+```
+
+[Portal](http://localhost:5081) · [Yönetim](http://localhost:5081/yonetim) · [Eğitim katılım raporu](http://localhost:5081/yonetim/raporlar)
+
+Docker kullanmadan kaynak kodu çalıştırmak için mevcut PostgreSQL bağlantısını yukarıdaki Windows adımlarında ayarlayıp `dotnet run --urls http://localhost:5081` çalıştırın. Aynı portta Docker çalışıyorsa 5080'i kullanın.

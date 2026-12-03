@@ -1,0 +1,42 @@
+@model ParticipationReport
+@{ ViewBag.Title = "Eğitim Katılım Raporu"; }
+<div class="wrap block">
+    <div class="admin-heading">
+        <div><h1>Eğitim Katılım Raporu</h1><p>Kayıt tarihine göre katılım ve güncel ders tamamlama durumu.</p></div>
+    </div>
+    <section class="admin-surface" aria-label="Eğitim katılımı">
+        <form method="get" class="admin-filter">
+            <label>Başlangıç <input type="date" name="baslangic" value="@Model.Start.ToString("yyyy-MM-dd")" required></label>
+            <label>Bitiş <input type="date" name="bitis" value="@Model.End.ToString("yyyy-MM-dd")" required></label>
+            <label>Eğitim
+                <select name="egitim">
+                    <option value="">Tüm yayımlanmış eğitimler</option>
+                    @foreach (var course in Model.Courses)
+                    {
+                        <option value="@course.Id" selected="@(course.Id == Model.Selected)">@course.Title</option>
+                    }
+                </select>
+            </label>
+            <button class="button" type="submit">Filtrele</button>
+            <button class="button secondary" type="submit" name="bicim" value="csv">CSV indir</button>
+        </form>
+        @if (Model.Rows.Count == 0)
+        {
+            <p class="admin-empty">Raporlanabilecek yayımlanmış eğitim bulunmuyor.</p>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th scope="col">Eğitim</th><th scope="col">Kayıt</th><th scope="col">Devam eden</th><th scope="col">Tamamlayan</th></tr></thead>
+                    <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr><th scope="row">@row.Title</th><td>@row.Enrolled</td><td>@(row.Enrolled - row.Completed)</td><td>@row.Completed</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

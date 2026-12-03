@@ -34,6 +34,7 @@
 }
 @if(User.IsInRole("Admin")){
 <div class="nav-group"><div class="nav-label">Sistem</div>
+<a href="/yonetim/raporlar" aria-current="@Active("/yonetim/raporlar")"><span aria-hidden="true">▥</span> Eğitim Katılım Raporu</a>
 <a href="/yonetim/kullanicilar" aria-current="@Active("/yonetim/kullanicilar")"><span aria-hidden="true">♙</span> Kullanıcılar ve Yetkiler</a>
 <a href="/yonetim/aktivite" aria-current="@Active("/yonetim/aktivite")"><span aria-hidden="true">◷</span> İşlem Günlüğü</a></div>
 }
