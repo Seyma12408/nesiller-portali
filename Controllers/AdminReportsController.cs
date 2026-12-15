@@ -8,13 +8,14 @@ using Nesiller.Models;
 
 namespace Nesiller.Controllers;
 
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = "Admin,Staff")]
 [Route("yonetim/raporlar")]
 public sealed class AdminReportsController(PortalDb db, ContentStore store) : Controller
 {
     [HttpGet("")]
     public async Task<IActionResult> Index(DateOnly? baslangic, DateOnly? bitis, string? egitim, string? bicim, CancellationToken cancellation)
     {
+        if (!PanelAccess.Allows(User, "raporlar", bicim == "csv" ? "export" : "view")) return Forbid();
         var today = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(3));
         var start = baslangic ?? today.AddDays(-29);
         var end = bitis ?? today;
@@ -52,8 +53,8 @@ public sealed class AdminReportsController(PortalDb db, ContentStore store) : Co
         if (bicim == "csv")
         {
             var lines = summaries.Select(row => string.Join(";", CsvCell(row.Title),
-                row.Enrolled.ToString(CultureInfo.InvariantCulture), row.Completed.ToString(CultureInfo.InvariantCulture)));
-            var csv = "\uFEFFEğitim;Kayıt;Tamamlayan\r\n" + string.Join("\r\n", lines);
+                row.Enrolled.ToString(CultureInfo.InvariantCulture), (row.Enrolled - row.Completed).ToString(CultureInfo.InvariantCulture), row.Completed.ToString(CultureInfo.InvariantCulture)));
+            var csv = "\uFEFFEğitim;Kayıt;Devam eden;Tamamlayan\r\n" + string.Join("\r\n", lines);
             return File(Encoding.UTF8.GetBytes(csv), "text/csv; charset=utf-8", "egitim-katilim.csv");
         }
 

@@ -21,3 +21,11 @@
 3. Merkezi kategoriler, sıralanabilir dersler ve planlı yayın. Mevcut JSON kayıtları ve ders numarasıyla tutulan ilerleme korunarak geçiş tasarlanmalı.
 4. Sayfa yönetimi, hedefli bildirimler, destek talebi iş akışı ve gelişmiş medya ilişkileri. Mesaj ve medya alanları bu kapsamın temelini içeriyor.
 5. Sınav, sertifika ve ödeme mevcut kapsamda bulunmuyor. Bunların yönetim ekranları ilgili öğrenci akışları ve veri modelleriyle birlikte ele alınmalı.
+
+## Yönetim paneli yenilemesi
+
+- Sol menü masaüstünde kapanır ve tercih hatırlanır. Mobilde menü üst çubuktan açılır. Masaüstünde içerik alanı yan menüden bağımsız kayar.
+- Çoklu yönetici, seçilebilir personel izinleri, kişisel parola değişimi ve yönetici doğrulamalı hesap parolası sıfırlama eklendi.
+- İçerik arşivi, taslağa geri alma, bağlantı kontrolüyle kalıcı silme, işlem günlüğü filtreleri ve CSV sütun eşleşmesi eklendi.
+- İletişim kutusunda okundu ve arşiv durumları yönetilebilir. SMTP yanıt akışı bu paket kapsamında yoktur.
+- Etkinlik ve gönüllülük başvurusu mevcut son tarih ve yayın durumuyla çalışır. Derneğin resmî logo adresi yayın ortamında ayrıca girilmelidir.

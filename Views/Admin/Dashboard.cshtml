@@ -1,10 +1,19 @@
 @model AdminDashboard
 @{
-    ViewBag.Title = "Genel Bakış";
+    ViewBag.Title = "Yönetim Paneli";
     var total = Model.Counts.Sum(x => x.Count);
 }
 <div class="wrap block">
-<div class="admin-heading dashboard-heading"><div><h1>Genel Bakış</h1><p>Yayın durumlarını ve son başvuruları takip et.</p></div><a class="button" href="/yonetim/egitim/duzenle">＋ Eğitim ekle</a></div>
+<div class="admin-heading dashboard-heading"><div><h1>Yönetim Paneli</h1><p>Yayın durumlarını ve son başvuruları takip et.</p></div>@if(PanelAccess.Allows(User, "egitim", "edit")){<a class="button" href="/yonetim/egitim/duzenle">＋ Eğitim ekle</a>}</div>
+<section class="admin-surface dashboard-actions" aria-label="Hızlı işlemler">
+<strong>Hızlı işlemler</strong>
+<div class="actions">
+@if (PanelAccess.Allows(User, "duyuru", "edit")) {<a class="outline" href="/yonetim/duyuru/duzenle">Yeni duyuru</a>}
+@if (PanelAccess.Allows(User, "medya", "edit")) {<a class="outline" href="/yonetim/medya">Medya yükle</a>}
+@if (PanelAccess.Allows(User, "raporlar")) {<a class="outline" href="/yonetim/raporlar">Katılım raporu</a>}
+@if (User.IsInRole("Admin")) {<a class="outline" href="/yonetim/kullanicilar/yeni">Yeni kullanıcı</a>}
+<a class="outline" href="/yonetim/parolam">Şifremi değiştir</a>
+</div></section>
 <div class="admin-metrics">
 @foreach(var state in ContentStore.States.Reverse())
 {
@@ -20,7 +29,7 @@
 <div class="distribution">
 @foreach(var item in AdminPanel.Content)
 {
-    if (Model.PendingSubmissions is null && item.Key is "proje" or "duyuru") continue;
+    if (!PanelAccess.Allows(User, item.Key)) continue;
     var count = Model.Counts.Where(x=>x.Kind==item.Key).Sum(x=>x.Count);
     <div><div class="distribution-label"><a href="/yonetim/@item.Key">@item.Label</a><strong>@count</strong></div><meter min="0" max="@(Math.Max(1,total))" value="@count" aria-label="@item.Label">@count</meter></div>
 }

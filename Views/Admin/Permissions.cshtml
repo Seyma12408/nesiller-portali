@@ -1,0 +1,25 @@
+@model AccountPermissions
+@{ViewBag.Title = "Modül Yetkileri";}
+<div class="wrap block">
+<div class="admin-heading"><div><h1>Modül Yetkileri</h1><p>@Model.Email</p></div><a class="outline" href="/yonetim/kullanicilar">Kullanıcılara dön</a></div>
+@if (TempData["Message"] is string message) {<p class="admin-feedback" role="status">@message</p>}
+<form class="admin-surface" method="post" asp-action="Permissions" asp-route-id="@Model.Id">
+<p>Bir işlem seçildiğinde ilgili modülün görüntüleme izni de açılır.</p>
+<div class="actions permissions-actions">
+<button type="button" data-permissions="all">Tümünü seç</button>
+<button type="button" data-permissions="none">Tümünü kaldır</button>
+</div>
+<div class="permission-grid">
+@foreach (var module in PanelAccess.Modules)
+{
+    <fieldset><legend>@module.Label</legend><button type="button" data-permissions="group">Grubu değiştir</button>
+    @foreach (var operation in PanelAccess.Operations.Where(x => PanelAccess.Supports(module.Key, x.Key)))
+    {
+        var key = module.Key + ":" + operation.Key;
+        <label><input type="checkbox" name="permissions" value="@key" checked="@Model.Selected.Contains(key)"> @operation.Label</label>
+    }
+    </fieldset>
+}
+</div>
+<button type="submit">Yetkileri kaydet</button>
+</form></div>

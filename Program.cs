@@ -54,7 +54,7 @@ using (var scope = app.Services.CreateScope())
     await db.Database.MigrateAsync();
     await DemoContent.Apply(db);
     var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-    foreach (var name in new[] { "Admin", "Editor", "Instructor" })
+    foreach (var name in new[] { "Admin", "Editor", "Instructor", "Staff" })
         if (!await roles.RoleExistsAsync(name)) await roles.CreateAsync(new IdentityRole(name));
 
     var email = app.Configuration["Portal:AdminEmail"];

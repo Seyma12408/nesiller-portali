@@ -277,6 +277,12 @@ namespace Nesiller.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<bool>("Archived")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("Read")
+                        .HasColumnType("boolean");
+
                     b.Property<DateTime>("Received")
                         .HasColumnType("timestamp with time zone");
 

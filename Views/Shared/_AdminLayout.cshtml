@@ -1,7 +1,7 @@
 @{
     var path = Context.Request.Path.Value ?? "";
-    var canPublish = User.IsInRole("Admin") || User.IsInRole("Editor");
-    var role = User.IsInRole("Admin") ? "Yönetici" : User.IsInRole("Editor") ? "Editör" : "Eğitmen";
+    bool Can(string module, string operation = "view") => PanelAccess.Allows(User, module, operation);
+    var role = User.IsInRole("Admin") ? "Yönetici" : User.IsInRole("Editor") ? "Editör" : User.IsInRole("Instructor") ? "Eğitmen" : "Yetkili personel";
     string? Active(string href) => path == href || (href != "/yonetim" && path.StartsWith(href + "/", StringComparison.Ordinal)) ? "page" : null;
 }
 <!doctype html>
@@ -17,36 +17,45 @@
 <aside class="admin-sidebar" id="admin-sidebar">
 <a class="admin-brand" href="/yonetim"><span class="brand-emblem" aria-hidden="true">N</span><span><strong>Nesiller Portalı</strong><small>Yönetim alanı</small></span></a>
 <nav class="admin-nav" aria-label="Yönetim menüsü">
-<div class="nav-group"><div class="nav-label">Panel</div><a href="/yonetim" aria-current="@Active("/yonetim")"><span aria-hidden="true">▦</span> Genel Bakış</a></div>
+<div class="nav-group"><div class="nav-label">Panel</div><a href="/yonetim" aria-current="@Active("/yonetim")"><span aria-hidden="true">▦</span> Yönetim Paneli</a></div>
 <div class="nav-group"><div class="nav-label">İçerik</div>
 @foreach(var item in AdminPanel.Content)
 {
-    if (!canPublish && item.Key is "proje" or "duyuru") continue;
+    if (!Can(item.Key)) continue;
     var href = $"/yonetim/{item.Key}";
     <a href="@href" aria-current="@Active(href)"><span aria-hidden="true">@item.Icon</span> @item.Label</a>
 }
-<a href="/yonetim/medya" aria-current="@Active("/yonetim/medya")"><span aria-hidden="true">▧</span> Medya</a></div>
-@if(canPublish){
-<div class="nav-group"><div class="nav-label">Görünüm</div><a href="/yonetim/site" aria-current="@Active("/yonetim/site")"><span aria-hidden="true">▣</span> Site Görünümü</a></div>
+@if(Can("medya")){<a href="/yonetim/medya" aria-current="@Active("/yonetim/medya")"><span aria-hidden="true">▧</span> Medya</a>}
+@if(AdminPanel.Content.Any(x => Can(x.Key, "archive"))){<a href="/yonetim/arsiv" aria-current="@Active("/yonetim/arsiv")">İçerik Arşivi</a>}
+</div>
+@if(Can("site")){
+<div class="nav-group"><div class="nav-label">Görünüm</div><a href="/yonetim/site" aria-current="@Active("/yonetim/site")"><span aria-hidden="true">▣</span> Site Görünümü</a></div>}
+@if(Can("basvurular") || Can("mesajlar")){
 <div class="nav-group"><div class="nav-label">Katılım</div>
-<a href="/yonetim/basvurular" aria-current="@Active("/yonetim/basvurular")"><span aria-hidden="true">☷</span> Başvurular</a>
-<a href="/yonetim/mesajlar" aria-current="@Active("/yonetim/mesajlar")"><span aria-hidden="true">✉</span> İletişim Mesajları</a></div>
+@if(Can("basvurular")){<a href="/yonetim/basvurular" aria-current="@Active("/yonetim/basvurular")"><span aria-hidden="true">☷</span> Başvurular</a>}
+@if(Can("mesajlar")){<a href="/yonetim/mesajlar" aria-current="@Active("/yonetim/mesajlar")"><span aria-hidden="true">✉</span> İletişim Mesajları</a>}</div>
 }
-@if(User.IsInRole("Admin")){
 <div class="nav-group"><div class="nav-label">Sistem</div>
-<a href="/yonetim/raporlar" aria-current="@Active("/yonetim/raporlar")"><span aria-hidden="true">▥</span> Eğitim Katılım Raporu</a>
+<a href="/yonetim/parolam" aria-current="@Active("/yonetim/parolam")">Şifremi değiştir</a>
+@if(Can("raporlar")){
+<a href="/yonetim/raporlar" aria-current="@Active("/yonetim/raporlar")"><span aria-hidden="true">▥</span> Eğitim Katılım Raporu</a>}
+@if(User.IsInRole("Admin")){
 <a href="/yonetim/kullanicilar" aria-current="@Active("/yonetim/kullanicilar")"><span aria-hidden="true">♙</span> Kullanıcılar ve Yetkiler</a>
-<a href="/yonetim/aktivite" aria-current="@Active("/yonetim/aktivite")"><span aria-hidden="true">◷</span> İşlem Günlüğü</a></div>
-}
+<a href="/yonetim/aktivite" aria-current="@Active("/yonetim/aktivite")"><span aria-hidden="true">◷</span> İşlem Günlüğü</a>}
+</div>
 </nav>
 <div class="admin-profile"><strong>@role</strong><small title="@User.Identity?.Name">@User.Identity?.Name</small>
 <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit">Çıkış yap</button></form></div>
 </aside>
 <div class="admin-workspace">
-<div class="admin-top"><button class="admin-mobile-toggle" type="button" aria-controls="admin-sidebar" aria-expanded="false">Menü</button>
-<a class="admin-portal-link" href="/">Siteyi aç</a>
+<div class="admin-top"><button class="admin-mobile-toggle" type="button" aria-controls="admin-sidebar" aria-expanded="true">☰ Menü</button><div class="admin-location"><strong>Yönetim Paneli</strong><small>@ViewBag.Title</small></div>
+<a class="outline admin-portal-link" href="/">Siteyi aç</a>
 <form class="admin-search" action="/yonetim/ara" role="search"><input name="q" type="search" aria-label="İçerik başlığı ara" placeholder="İçerik başlığı ara…" value="@(path=="/yonetim/ara" ? (string?)ViewBag.Query : null)" required><button>Ara</button></form>
-<details class="admin-quick"><summary>＋ Hızlı işlem</summary><div><a href="/yonetim/egitim/duzenle">Eğitim ekle</a><a href="/yonetim/kaynak/duzenle">Kaynak ekle</a>@if(canPublish){<a href="/yonetim/proje/duzenle">Proje ekle</a><a href="/yonetim/duyuru/duzenle">Duyuru ekle</a>}<a href="/yonetim/medya">Dosya yükle</a></div></details>
+@if(AdminPanel.Content.Any(x => Can(x.Key, "edit")) || Can("medya", "edit")){
+<details class="admin-quick"><summary>＋ Hızlı işlem</summary><div>
+@foreach(var item in AdminPanel.Content.Where(x => Can(x.Key, "edit"))){<a class="outline" href="/yonetim/@item.Key/duzenle">@item.Label · Yeni kayıt</a>}
+@if(Can("medya", "edit")){<a class="outline" href="/yonetim/medya">Dosya yükle</a>}
+</div></details>}
 </div>
 <main id="content">@RenderBody()</main>
 </div></div>

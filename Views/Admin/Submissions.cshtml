@@ -11,10 +11,10 @@ else{
 <td><strong>@(Store.Notices.SingleOrDefault(n=>n.Id==item.Opportunity)?.Title ?? "Arşivlenmiş fırsat")</strong>
 <details><summary>Başvuru metni</summary><p class="preserve-lines">@item.Motivation</p></details></td>
 <td><span class="status-tag @AdminPanel.Badge(item.Status)">@item.Status</span></td>
-<td><form asp-controller="Admin" asp-action="SubmissionStatus" method="post">
+<td>@if(PanelAccess.Allows(User, "basvurular", "edit")){<form asp-controller="Admin" asp-action="SubmissionStatus" method="post">
 <input name="userId" type="hidden" value="@item.UserId"><input name="opportunity" type="hidden" value="@item.Opportunity">
 <select name="status" aria-label="Başvuru durumu">@foreach(var state in ContentStore.SubmissionStates){<option selected="@(state==item.Status)">@state</option>}</select>
-<button>Güncelle</button></form></td></tr>
+<button>Güncelle</button></form>}else{<span>Salt okunur</span>}</td></tr>
 }
 </tbody></table></div>
 }</section></div>

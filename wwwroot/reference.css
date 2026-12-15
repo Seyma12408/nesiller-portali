@@ -128,3 +128,9 @@ body.inner{background:#fbfbf8}
 .lesson-page .lesson-start{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:56px;height:56px;padding:0;border:2px solid #fffc;border-radius:50%;background:#143e50cb;box-shadow:0 2px 12px #0004}
 .lesson-start::after{content:"";margin-left:4px;border-block:9px solid transparent;border-left:14px solid white}
 @media(min-width:901px){.home .shortcuts{width:min(calc(100% - 23vw),960px)}}
+
+body.home a, body.inner a { text-decoration: none; }
+body.home main a:is(.section-link,.text-link), body.inner main a:is(.section-link,.text-link),
+body.home .footer-privacy, body.inner .footer-privacy {
+    display: inline-flex; align-items: center; padding: .32rem .65rem; border: 1px solid currentColor; border-radius: .45rem;
+}

@@ -7,7 +7,7 @@
 <ul><li>Yönetici: içerik, site görünümü, hesaplar, roller ve işlem günlüğü.</li>
 <li>Editör: içerik yayımlama ve arşivleme, medya, site görünümü, başvurular ve iletişim.</li>
 <li>Eğitmen: eğitim ve kaynak taslakları ile ders dosyası yükleme.</li>
-<li>Öğrenci: kendi kaydı, ders ilerlemesi, kaynakları ve başvuruları.</li></ul>
+<li>Yetkili personel: hesabına özel seçilen modül izinleri.</li><li>Öğrenci: kendi kaydı, ders ilerlemesi, kaynakları ve başvuruları.</li></ul>
 </details>
 <div class="admin-surface">
 <form class="admin-filters" action="/yonetim/kullanicilar"><input name="q" type="search" aria-label="E-posta ara" placeholder="E-posta ara…" value="@ViewBag.Query"><button>Ara</button></form>
@@ -21,12 +21,14 @@
  @if(roles.Contains("Admin")){<span>Yönetici</span>}
  else{
  <form asp-controller="Admin" asp-action="SetRole" method="post"><input name="id" value="@account.Id" type="hidden">
- <select name="role" aria-label="Rol"><option value="Student">Öğrenci</option><option value="Editor" selected="@roles.Contains("Editor")">Editör</option><option value="Instructor" selected="@roles.Contains("Instructor")">Eğitmen</option></select>
+ <select name="role" aria-label="Rol"><option value="Student">Öğrenci</option><option value="Editor" selected="@roles.Contains("Editor")">Editör</option><option value="Instructor" selected="@roles.Contains("Instructor")">Eğitmen</option><option value="Staff" selected="@roles.Contains("Staff")">Yetkili personel</option><option value="Admin">Yönetici</option></select>
  <button>Güncelle</button></form>
  }</td><td>
+ <div class="actions"><a class="outline" asp-action="ResetAccountPassword" asp-route-id="@account.Id">Parola sıfırla</a>
+ @if(roles.Contains("Staff")){<a class="outline" asp-action="Permissions" asp-route-id="@account.Id">Yetkileri düzenle</a>}
  @if(!roles.Contains("Admin")){
  <form asp-action="SetUserStatus" method="post"><input name="id" value="@account.Id" type="hidden"><button name="suspend" value="@(locked?"false":"true")">@(locked?"Yeniden aç":"Askıya al")</button></form>
  }
- </td></tr>
+ </div></td></tr>
 }
 </tbody></table></div></div></div>

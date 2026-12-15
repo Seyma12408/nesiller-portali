@@ -2,7 +2,7 @@
 @{
 string kind=ViewBag.Kind;
 string? id=ViewBag.Id;
-bool instructor=User.IsInRole("Instructor") && !User.IsInRole("Admin") && !User.IsInRole("Editor");
+bool instructor=!PanelAccess.Allows(User, kind, "publish");
 ViewBag.Title=id is null ? "Yeni içerik" : "İçeriği düzenle";
 var oldLessons = Model.Lessons.Length==0 ? new[]{new LessonInput()} : Model.Lessons;
 }
@@ -62,7 +62,7 @@ else
 {
 <label asp-for="Category">Duyuru türü</label><select asp-for="Category">@foreach(var type in new[]{"Haber","Etkinlik","Gönüllülük","Deneyim"}){<option>@type</option>}</select>
 <label asp-for="Date">Etkinlik veya yayın tarihi</label><input asp-for="Date" type="date">
-<label asp-for="Deadline">Son başvuru tarihi</label><input asp-for="Deadline" type="date">
+<label asp-for="Deadline">Son başvuru tarihi</label><input asp-for="Deadline" type="date"><small>Etkinlik veya Gönüllülük türünü seçip geçerli bir tarih girin. İçerik yayımlandığında başvuru açılır. Başvuruyu kapatmak için tarihi boş bırakın.</small>
 }
 <label asp-for="State">Yayın durumu</label><select asp-for="State"><option>Taslak</option><option>İncelemede</option>@if(!instructor){<option>Yayımlandı</option>}</select>
 @if(!instructor && kind!="duyuru"){<label><input asp-for="Featured"> Ana sayfada öne çıkar</label>}

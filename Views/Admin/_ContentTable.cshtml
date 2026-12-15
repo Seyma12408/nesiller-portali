@@ -4,15 +4,25 @@ else{
 <div class="table-wrap"><table><thead><tr><th>Başlık</th><th>İçerik türü</th><th>Durum</th><th>Ana sayfa</th><th>İşlem</th></tr></thead><tbody>
 @foreach(var item in Model)
 {
+    var publicPath = item.Kind switch { "egitim" => "egitimler", "kaynak" => "kaynaklar", "proje" => "projeler", _ => "haberler" };
     <tr><td><strong>@item.Title</strong></td><td>@AdminPanel.Label(item.Kind)</td><td><span class="status-tag @AdminPanel.Badge(item.State)">@item.State</span></td><td>@(item.Featured ? "Öne çıkarıldı" : "—")</td>
     <td><div class="actions">
-    @if(item.State!="Arşivlendi" && (!User.IsInRole("Instructor") || User.IsInRole("Admin") || User.IsInRole("Editor") || item.State!="Yayımlandı")){<a class="outline" href="/yonetim/@item.Kind/duzenle/@item.Id">Düzenle</a>}
-    @if(User.IsInRole("Admin") || User.IsInRole("Editor")){
+    @if(item.State == "Yayımlandı"){<a class="outline" href="/@publicPath/@item.Id" target="_blank" rel="noopener">Sitede gör</a>}
+    @if(item.State!="Arşivlendi" && PanelAccess.Allows(User, item.Kind, "edit") && (item.State!="Yayımlandı" || PanelAccess.Allows(User, item.Kind, "publish"))){<a class="outline" href="/yonetim/@item.Kind/duzenle/@item.Id">Düzenle</a>}
+    @if(PanelAccess.Allows(User, item.Kind, "archive")){
       <form asp-controller="Admin" asp-action="Archive" asp-route-kind="@item.Kind" method="post">
       <input name="id" value="@item.Id" type="hidden">
-      <button name="restore" value="@(item.State=="Arşivlendi"?"true":"false")">@(item.State=="Arşivlendi"?"Taslağa al":"Arşivle")</button>
+      <button name="restore" value="@(item.State=="Arşivlendi"?"true":"false")">@(item.State=="Arşivlendi"?"Arşivden çıkar":"Arşivle")</button>
       </form>
-    }</div></td></tr>
+    }
+    @if(item.State == "Arşivlendi" && User.IsInRole("Admin")){
+      <details class="delete-action"><summary class="outline">Sil</summary>
+      <form asp-controller="Admin" asp-action="DeleteArchived" asp-route-kind="@item.Kind" method="post">
+      <input name="id" value="@item.Id" type="hidden">
+      <button class="danger" name="confirm" value="true">Kalıcı olarak sil</button>
+      </form></details>
+    }
+    </div></td></tr>
 }
 </tbody></table></div>
 }
