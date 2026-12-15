@@ -1,9 +1,34 @@
 @model ContactMessage[]
-@{ViewBag.Title="İletişim mesajları";}
-<div class="wrap block"><h1>İletişim mesajları</h1>
-@if(Model.Length==0){<p>Henüz mesaj yok.</p>}
-@foreach(var message in Model)
+@{ViewBag.Title = "İletişim Mesajları"; var state = (string?)ViewBag.State;}
+<div class="wrap block">
+<div class="admin-heading"><div><h1>İletişim Mesajları</h1><p>İletişim formundan gelen son 100 eşleşen mesaj.</p></div></div>
+<section class="admin-surface">
+<form class="admin-filters" method="get">
+<label>Mesaj ara <input name="q" type="search" value="@ViewBag.Query" placeholder="İsim, e-posta veya mesaj"></label>
+<label>Durum <select name="durum">
+<option value="">Gelen kutusu</option><option value="yeni" selected="@(state == "yeni")">Okunmadı</option>
+<option value="okundu" selected="@(state == "okundu")">Okundu</option><option value="arsiv" selected="@(state == "arsiv")">Arşiv</option>
+</select></label>
+<button>Filtrele</button><a class="outline" href="/yonetim/mesajlar?durum=arsiv">Mesaj arşivi</a>
+</form>
+@if (Model.Length == 0) {<p class="admin-empty">Gösterilecek mesaj bulunamadı.</p>}
+else
 {
-<article class="card"><div class="card-body"><h2>@message.Name</h2><p>@message.Email · @message.Received.AddHours(3).ToString("dd.MM.yyyy HH:mm")</p><p class="preserve-lines">@message.Message</p></div></article>
+<div class="table-wrap"><table><thead><tr><th>Gönderim</th><th>Gönderen</th><th>Mesaj</th><th>Durum</th><th>İşlemler</th></tr></thead><tbody>
+@foreach (var item in Model)
+{
+<tr><td>@item.Received.AddHours(3).ToString("dd.MM.yyyy HH:mm")</td><td><strong>@item.Name</strong><br><small>@item.Email</small></td>
+<td><details><summary class="outline">Mesajı aç</summary><p class="preserve-lines">@item.Message</p></details></td>
+<td><span class="status-tag @(item.Read ? "success" : "warning")">@(item.Archived ? "Arşivde" : item.Read ? "Okundu" : "Yeni")</span></td>
+<td>
+@if (PanelAccess.Allows(User, "mesajlar", "edit"))
+{
+<form asp-action="SetMessageStatus" method="post" class="actions"><input type="hidden" name="id" value="@item.Id">
+@if (!item.Archived){<button name="change" value="@(item.Read ? "unread" : "read")">@(item.Read ? "Okunmadı yap" : "Okundu yap")</button>}
+<button name="change" value="@(item.Archived ? "restore" : "archive")">@(item.Archived ? "Arşivden çıkar" : "Arşivle")</button></form>
 }
-</div>
+</td></tr>
+}
+</tbody></table></div>
+}
+</section></div>

@@ -2,6 +2,8 @@
 @{ViewBag.Title="Site görünümü";}
 <div class="wrap block"><div class="admin-heading"><div><h1>Site görünümü</h1><p>Marka metni, logo ve ana sayfada gösterilecek bölümler.</p></div><a class="outline" href="/">Siteyi aç</a></div>
 @if(TempData["Message"] is string message){<p class="admin-feedback" role="status">@message</p>}
+@if(Uri.TryCreate(Store.Appearance.Logo, UriKind.Absolute, out var logoUri) && logoUri.Scheme == "https" || Store.Appearance.Logo?.StartsWith("/media/", StringComparison.Ordinal) == true){<p><a target="_blank" rel="noopener" class="outline" href="@Store.Appearance.Logo">Kayıtlı logo bağlantısını aç</a></p>}
+@if(PanelAccess.Allows(User, "site", "edit")){
 <form class="form-card wide stack-form" asp-action="Appearance" method="post">
 <div asp-validation-summary="All" class="form-errors"></div>
 <label asp-for="Brand">Site adı</label><input asp-for="Brand" required maxlength="100">
@@ -17,4 +19,4 @@
 <label><input asp-for="ShowYouth"> Gençler ve öğrenciler</label>
 <label><input asp-for="ShowNews"> Haberler ve etkinlikler</label>
 </fieldset><button>Görünümü kaydet</button>
-</form></div>
+</form>}else{<p class="admin-empty">Site görünümünü değiştirmek için düzenleme yetkisi gerekir.</p>}</div>

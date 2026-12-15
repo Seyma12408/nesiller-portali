@@ -62,3 +62,11 @@
         card.querySelector("[data-progress-link]").href = `/egitimler/${id}/ders/${item.last}`;
     }
 })();
+
+for (const logo of document.querySelectorAll("[data-brand-logo]")) {
+    const fallback = () => {
+        if (!logo.src.endsWith("/media/portal-book.svg")) logo.src = "/media/portal-book.svg";
+    };
+    logo.addEventListener("error", fallback);
+    if (logo.complete && !logo.naturalWidth) fallback();
+}

@@ -18,7 +18,7 @@
                 </select>
             </label>
             <button class="button" type="submit">Filtrele</button>
-            <button class="button secondary" type="submit" name="bicim" value="csv">CSV indir</button>
+            @if(PanelAccess.Allows(User, "raporlar", "export")){<button class="button secondary" type="submit" name="bicim" value="csv">CSV indir</button>}
         </form>
         @if (Model.Rows.Count == 0)
         {

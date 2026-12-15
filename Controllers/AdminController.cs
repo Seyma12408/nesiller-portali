@@ -13,20 +13,22 @@ using Nesiller.Services;
 
 namespace Nesiller.Controllers;
 
-[Authorize(Roles = "Admin,Editor,Instructor")]
+[Authorize(Roles = PanelAccess.Roles)]
 [Route("yonetim")]
-public class AdminController(PortalDb db, ContentStore store, UserManager<IdentityUser> users) : Controller
+public partial class AdminController(PortalDb db, ContentStore store, UserManager<IdentityUser> users, SignInManager<IdentityUser> signIn) : Controller
 {
     [HttpGet("")]
     public async Task<IActionResult> Dashboard()
     {
+        var visibleKinds = ContentStore.Kinds.Where(CanEdit).ToArray();
+        var canViewApplications = PanelAccess.Allows(User, "basvurular");
         var counts = await db.Content.AsNoTracking()
-            .Where(x => ContentStore.Kinds.Contains(x.Kind) && x.State != "Arşivlendi" && (!IsInstructor || x.Kind == "egitim" || x.Kind == "kaynak"))
+            .Where(x => ContentStore.Kinds.Contains(x.Kind) && x.State != "Arşivlendi" && visibleKinds.Contains(x.Kind))
             .GroupBy(x => new { x.Kind, x.State })
             .Select(group => new ContentCount(group.Key.Kind, group.Key.State, group.Count()))
             .ToArrayAsync();
-        int? pending = IsInstructor ? null : await db.Submissions.CountAsync(x => x.Status == "Alındı");
-        var recent = IsInstructor ? [] : await db.Submissions.AsNoTracking().OrderByDescending(x => x.Created)
+        int? pending = !canViewApplications ? null : await db.Submissions.CountAsync(x => x.Status == "Alındı");
+        var recent = !canViewApplications ? [] : await db.Submissions.AsNoTracking().OrderByDescending(x => x.Created)
             .Take(5).Select(x => new AdminSubmissionRow(x.Opportunity, x.Status, x.Created)).ToArrayAsync();
         return View(new AdminDashboard(counts, pending, recent));
     }
@@ -50,14 +52,38 @@ public class AdminController(PortalDb db, ContentStore store, UserManager<Identi
 
     [Authorize(Roles = "Admin")]
     [HttpGet("aktivite")]
-    public async Task<IActionResult> Activity() =>
-        View(await db.AdminActivities.AsNoTracking().OrderByDescending(x => x.Created).Take(100).ToArrayAsync());
+    public async Task<IActionResult> Activity(string? kullanici, string? islem, DateOnly? baslangic, DateOnly? bitis)
+    {
+        if (!ModelState.IsValid || baslangic > bitis ||
+            baslangic is { Year: < 2000 or > 9998 } || bitis is { Year: < 2000 or > 9998 })
+            return BadRequest("Geçerli bir tarih aralığı seçin.");
+        var query = db.AdminActivities.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(kullanici))
+        {
+            var actor = kullanici.Trim().ToLowerInvariant();
+            query = query.Where(x => x.Actor.ToLower().Contains(actor));
+        }
+        if (!string.IsNullOrWhiteSpace(islem)) query = query.Where(x => x.Action == islem);
+        if (baslangic is DateOnly start)
+        {
+            var from = start.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc).AddHours(-3);
+            query = query.Where(x => x.Created >= from);
+        }
+        if (bitis is DateOnly end)
+        {
+            var until = end.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc).AddHours(-3);
+            query = query.Where(x => x.Created < until);
+        }
+        ViewBag.Operations = await db.AdminActivities.Select(x => x.Action).Distinct().OrderBy(x => x).ToArrayAsync();
+        return View(await query.OrderByDescending(x => x.Created).Take(100).ToArrayAsync());
+    }
 
-    [Authorize(Roles = "Admin,Editor")]
+    [Authorize(Roles = "Admin,Editor,Staff")]
     [HttpPost("{kind}/arsiv")]
     public async Task<IActionResult> Archive(string kind, string id, bool restore)
     {
         if (!ContentStore.Kinds.Contains(kind)) return NotFound();
+        if (!PanelAccess.Allows(User, kind, "archive")) return Forbid();
         var before = await db.Content.AsNoTracking().SingleOrDefaultAsync(x => x.Kind == kind && x.Id == id);
         if (before == null) return NotFound();
         if (restore != (before.State == "Arşivlendi")) return Conflict();
@@ -73,26 +99,38 @@ public class AdminController(PortalDb db, ContentStore store, UserManager<Identi
         return RedirectToAction(nameof(Index), new { kind, durum = restore ? "Taslak" : null });
     }
 
-    [Authorize(Roles = "Admin,Editor")]
+    [Authorize(Roles = "Admin,Editor,Staff")]
     [HttpGet("site")]
-    public IActionResult Appearance() => View(store.Appearance);
+    public IActionResult Appearance() => PanelAccess.Allows(User, "site") ? View(store.Appearance) : Forbid();
 
-    [Authorize(Roles = "Admin,Editor")]
+    [Authorize(Roles = "Admin,Editor,Staff")]
     [HttpPost("site")]
     public async Task<IActionResult> Appearance(SiteAppearance form)
     {
+        if (!PanelAccess.Allows(User, "site", "edit")) return Forbid();
         if (!string.IsNullOrWhiteSpace(form.Logo) && (!ValidMedia(form.Logo) ||
             !Regex.IsMatch(form.Logo.Split('?', '#')[0], @"\.(png|jpg|jpeg|webp)$", RegexOptions.IgnoreCase)))
             ModelState.AddModelError(nameof(form.Logo), "Logo için geçerli bir PNG, JPEG veya WebP bağlantısı girin.");
         if (!ModelState.IsValid) return View(form);
         await using var tx = await db.Database.BeginTransactionAsync();
+        var previous = store.Appearance;
         var json = JsonSerializer.Serialize(form);
         await db.Database.ExecuteSqlInterpolatedAsync($"""
             INSERT INTO "Content" ("Kind","Id","Json","State","Featured")
             VALUES ('site','appearance',{json},'Yayımlandı',false)
             ON CONFLICT ("Kind","Id") DO UPDATE SET "Json"=EXCLUDED."Json"
             """);
-        Record("Site görünümü güncellendi", "Ana sayfa ve marka");
+
+        var fields = new List<string>();
+        if (previous.Logo != form.Logo) fields.Add("Site logosu");
+        if (previous.Brand != form.Brand) fields.Add("Site adı");
+        if (previous.HeroTitle != form.HeroTitle) fields.Add("Ana başlık");
+        if (previous.HeroSubtitle != form.HeroSubtitle) fields.Add("Alt başlık");
+        if (previous.Footer != form.Footer) fields.Add("Alt bilgi");
+        if (previous.ShowTopics != form.ShowTopics || previous.ShowCourses != form.ShowCourses ||
+            previous.ShowResources != form.ShowResources || previous.ShowProjects != form.ShowProjects ||
+            previous.ShowYouth != form.ShowYouth || previous.ShowNews != form.ShowNews) fields.Add("Ana sayfa bölümleri");
+        if (fields.Count > 0) Record("Site görünümü güncellendi", string.Join(", ", fields));
         await db.SaveChangesAsync();
         await tx.CommitAsync();
         TempData["Message"] = "Site görünümü kaydedildi.";
@@ -121,14 +159,14 @@ public class AdminController(PortalDb db, ContentStore store, UserManager<Identi
     public IActionResult Edit(string kind, string? id)
     {
         if (!ContentStore.Kinds.Contains(kind)) return NotFound();
-        if (!CanEdit(kind)) return Forbid();
+        if (!PanelAccess.Allows(User, kind, "edit")) return Forbid();
         ViewBag.Kind = kind;
         ViewBag.Id = id;
         if (id is null) return View(new EditContent());
         var entry = store.Entries(kind).SingleOrDefault(x => x.Id == id);
         if (entry is null) return NotFound();
         if (entry.State == "Arşivlendi") return Conflict("Düzenlemeden önce içeriği arşivden çıkarın.");
-        if (IsInstructor && entry.State == "Yayımlandı") return Forbid();
+        if (!PanelAccess.Allows(User, kind, "publish") && entry.State == "Yayımlandı") return Forbid();
         var form = kind switch
         {
             "egitim" => Read(JsonSerializer.Deserialize<Course>(entry.Json)!),
@@ -146,14 +184,14 @@ public class AdminController(PortalDb db, ContentStore store, UserManager<Identi
     public async Task<IActionResult> Edit(string kind, string? id, EditContent form)
     {
         if (!ContentStore.Kinds.Contains(kind)) return NotFound();
-        if (!CanEdit(kind)) return Forbid();
+        if (!PanelAccess.Allows(User, kind, "edit")) return Forbid();
         var entry = id is null ? null : await db.Content.FindAsync(kind, id);
         if (id is not null && entry is null) return NotFound();
         if (entry?.State == "Arşivlendi") return Conflict("Düzenlemeden önce içeriği arşivden çıkarın.");
         if (entry != null && form.Revision != null && form.Revision != Revision(entry))
             return Conflict("Bu içerik başka bir işlemle değişti. Listeye dönüp güncel sürümü açın.");
         if (!ContentStore.States.Contains(form.State)) return BadRequest();
-        if (IsInstructor && (form.State == "Yayımlandı" || entry?.State == "Yayımlandı")) return Forbid();
+        if (!PanelAccess.Allows(User, kind, "publish") && (form.State == "Yayımlandı" || entry?.State == "Yayımlandı")) return Forbid();
 
         var lessons = form.Lessons.Where(x => !string.IsNullOrWhiteSpace(x.Title)).ToArray();
         if (kind == "egitim" && entry != null && form.Revision != null)
@@ -212,7 +250,7 @@ public class AdminController(PortalDb db, ContentStore store, UserManager<Identi
             _ => new Notice(key, form.Title, form.Summary, form.Category!, form.Image, form.Date, form.Deadline)
         };
         var json = JsonSerializer.Serialize(value);
-        var featured = !IsInstructor && form.Featured;
+        var featured = PanelAccess.Allows(User, kind, "publish") && form.Featured;
         await using var transaction = await db.Database.BeginTransactionAsync();
         if (entry == null)
         {
@@ -233,10 +271,11 @@ public class AdminController(PortalDb db, ContentStore store, UserManager<Identi
         return RedirectToAction(nameof(Index), new { kind });
     }
 
-    [Authorize(Roles = "Admin,Editor")]
+    [Authorize(Roles = "Admin,Editor,Staff")]
     [HttpGet("basvurular")]
     public async Task<IActionResult> Submissions(string? durum)
     {
+        if (!PanelAccess.Allows(User, "basvurular")) return Forbid();
         ViewBag.Students = await users.Users.ToDictionaryAsync(u => u.Id, u => u.Email);
         ViewBag.State = durum;
         return View(await db.Submissions.AsNoTracking()
@@ -244,10 +283,11 @@ public class AdminController(PortalDb db, ContentStore store, UserManager<Identi
             .OrderByDescending(x => x.Created).ToArrayAsync());
     }
 
-    [Authorize(Roles = "Admin,Editor")]
+    [Authorize(Roles = "Admin,Editor,Staff")]
     [HttpPost("basvurular")]
     public async Task<IActionResult> SubmissionStatus(string userId, string opportunity, string status)
     {
+        if (!PanelAccess.Allows(User, "basvurular", "edit")) return Forbid();
         if (!ContentStore.SubmissionStates.Contains(status)) return BadRequest();
         var item = await db.Submissions.FindAsync(userId, opportunity);
         if (item == null) return NotFound();
@@ -276,7 +316,7 @@ public class AdminController(PortalDb db, ContentStore store, UserManager<Identi
     [HttpPost("kullanicilar/yeni")]
     public async Task<IActionResult> CreateUser(StaffAccount form)
     {
-        if (form.Role is not ("Student" or "Editor" or "Instructor")) return BadRequest();
+        if (form.Role is not ("Student" or "Editor" or "Instructor" or "Admin" or "Staff")) return BadRequest();
         if (!ModelState.IsValid) return View(form);
         await using var tx = await db.Database.BeginTransactionAsync();
         var user = new IdentityUser { Email = form.Email.Trim(), UserName = form.Email.Trim(), LockoutEnabled = true };
@@ -319,12 +359,15 @@ public class AdminController(PortalDb db, ContentStore store, UserManager<Identi
     [HttpPost("kullanicilar")]
     public async Task<IActionResult> SetRole(string id, string role)
     {
-        if (role is not ("Student" or "Editor" or "Instructor")) return BadRequest();
+        if (role is not ("Student" or "Editor" or "Instructor" or "Admin" or "Staff")) return BadRequest();
         var user = await users.FindByIdAsync(id);
         if (user == null) return NotFound();
         var previous = await users.GetRolesAsync(user);
         if (previous.Contains("Admin")) return Forbid();
         await using var transaction = await db.Database.BeginTransactionAsync();
+        var claims = (await users.GetClaimsAsync(user)).Where(x => x.Type == PanelAccess.ClaimType).ToArray();
+        if (role != PanelAccess.Staff && claims.Length > 0 &&
+            !(await users.RemoveClaimsAsync(user, claims)).Succeeded) return Conflict();
         var removed = await users.RemoveFromRolesAsync(user, previous);
         if (!removed.Succeeded) return BadRequest();
         if (role != "Student" && !(await users.AddToRoleAsync(user, role)).Succeeded) return BadRequest();
@@ -335,16 +378,10 @@ public class AdminController(PortalDb db, ContentStore store, UserManager<Identi
         return RedirectToAction(nameof(Users));
     }
 
-    [Authorize(Roles = "Admin,Editor")]
-    [HttpGet("mesajlar")]
-    public async Task<IActionResult> Messages() =>
-        View(await db.ContactMessages.AsNoTracking().OrderByDescending(m => m.Received).Take(100).ToArrayAsync());
-
-    private bool IsInstructor => User.IsInRole("Instructor") && !User.IsInRole("Admin") && !User.IsInRole("Editor");
     private static string Revision(ContentEntry entry) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{entry.State}|{entry.Featured}|{entry.Json}")));
 
-    private bool CanEdit(string kind) => !IsInstructor || kind is "egitim" or "kaynak";
+    private bool CanEdit(string kind) => PanelAccess.Allows(User, kind);
     private static bool ValidMedia(string? value) => string.IsNullOrWhiteSpace(value) ||
         Regex.IsMatch(value, @"^/media/(?:egitim/)?[a-zA-Z0-9._-]+\.(pdf|mp4|vtt|webp|jpg|jpeg|png)$", RegexOptions.IgnoreCase) ||
         (Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme == "https" && uri.UserInfo.Length == 0);

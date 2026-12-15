@@ -74,6 +74,8 @@ public class ContactMessage
     public string Email { get; set; } = "";
     public string Message { get; set; } = "";
     public DateTime Received { get; set; }
+    public bool Read { get; set; }
+    public bool Archived { get; set; }
 }
 
 public class ContentStore(PortalDb db)

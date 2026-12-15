@@ -1,7 +1,7 @@
 @model AdminListItem[]
 @{string kind=ViewBag.Kind; ViewBag.Title=AdminPanel.Label(kind);}
 <div class="wrap block">
-<div class="admin-heading"><div><h1>@ViewBag.Title</h1><p>İçerikleri ve yayın durumlarını yönet.</p></div><a class="button" href="/yonetim/@kind/duzenle">＋ Yeni kayıt</a></div>
+<div class="admin-heading"><div><h1>@ViewBag.Title</h1><p>İçerikleri ve yayın durumlarını yönet.</p></div><div class="actions">@if(PanelAccess.Allows(User, kind, "archive")){<a class="outline" href="/yonetim/@kind?durum=Ar%C5%9Fivlendi">Arşiv</a>}@if(PanelAccess.Allows(User, kind, "edit")){<a class="button" href="/yonetim/@kind/duzenle">＋ Yeni kayıt</a>}</div></div>
 @if(TempData["Message"] is string message){<p class="admin-feedback" role="status">@message</p>}
 <div class="admin-surface">
 <form class="admin-filters" action="/yonetim/@kind">

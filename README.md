@@ -129,3 +129,15 @@ docker compose -f compose.local.yaml up --build
 [Portal](http://localhost:5081) · [Yönetim](http://localhost:5081/yonetim) · [Eğitim katılım raporu](http://localhost:5081/yonetim/raporlar)
 
 Docker kullanmadan kaynak kodu çalıştırmak için mevcut PostgreSQL bağlantısını yukarıdaki Windows adımlarında ayarlayıp `dotnet run --urls http://localhost:5081` çalıştırın. Aynı portta Docker çalışıyorsa 5080'i kullanın.
+
+## Yönetim paneli güncellemesi
+
+- **Yönetim girişi:** /yonetim/giris. Yetkili hesaplar girişten sonra Yönetim Paneli'ne yönlendirilir. Portal üst menüsünden de panele geçilebilir.
+- **Yetkiler:** /yonetim/kullanicilar → Yeni kullanıcı. Yönetici rolü tam yetkilidir. Modül bazında erişim için **Yetkili personel** rolünü seçip ilgili satırdaki **Yetkileri düzenle** düğmesini kullanın. Bir işlem izni, modülün görüntüleme iznini de açar. Mevcut Editör ve Eğitmen rolleri eski davranışlarını sürdürür. Yönetici hesaplarını düşürme ve askıya alma işlemleri engellidir.
+- **Parolalar:** Yönetim menüsünde **Şifremi değiştir**. Öğrenci için **Profilim**. Yönetici, kullanıcı listesindeki **Parola sıfırla** işlemiyle kendi parolasını tekrar doğrulayıp hedef hesap için yeni parola belirleyebilir.
+- **Arşiv:** İçerik → İçerik Arşivi. Geri alınan kayıt taslağa döner. Kalıcı silme, bağlantılı kayıt bulunmayan arşiv içeriğinde yönetici onayı gerektirir. Medya arşivine Medya ekranından gidilir.
+- **Başvurular:** Haberler ve Fırsatlar → Etkinlik veya Gönüllülük türü + geçerli son başvuru tarihi + Yayımlandı. Öğrenci başvuru durumunu Panelim'de, ekip Katılım → Başvurular'da görür.
+- **Logo:** Site Görünümü'ne derneğin doğrudan HTTPS görsel URL'sini veya Medya'dan yüklenen logo bağlantısını girin. Kayıtlı adresi aynı ekrandan açıp kontrol edebilirsiniz. Görsel yüklenemezse portalın kitap işareti gösterilir.
+- **Rapor ve günlük:** Raporun CSV çıktısında Kayıt, Devam eden ve Tamamlayan sütunları bulunur. İşlem Günlüğü'nde kullanıcı, işlem türü ve tarih aralığı filtrelenebilir.
+
+İletişim ekranında mesaj araması, okundu/okunmadı filtresi ve arşiv işlemleri vardır. Mevcut mesajlar korunur. Uygulama açılışta Yetkili personel rolünü ekler ve mesaj durumları için PostgreSQL migration'ını uygular. Bir veritabanını bu sürüme yükseltmeden önce yedeğini alın.

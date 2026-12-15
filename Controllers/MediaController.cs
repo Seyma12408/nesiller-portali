@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 
 namespace Nesiller.Controllers;
 
-[Authorize(Roles = "Admin,Editor,Instructor")]
+[Authorize(Roles = PanelAccess.Roles)]
 [Route("yonetim/medya")]
 public class MediaController(IWebHostEnvironment environment, PortalDb db) : Controller
 {
@@ -17,6 +17,7 @@ public class MediaController(IWebHostEnvironment environment, PortalDb db) : Con
     [HttpGet("")]
     public IActionResult Index(string? q = null, bool archive = false)
     {
+        if (!PanelAccess.Allows(User, "medya", "view")) return Forbid();
         ViewBag.Query = q;
         ViewBag.Archive = archive;
         var references = db.Content.AsNoTracking().Select(x => x.Json).ToArray();
@@ -37,10 +38,11 @@ public class MediaController(IWebHostEnvironment environment, PortalDb db) : Con
         return View("~/Views/Admin/Media.cshtml", files);
     }
 
-    [Authorize(Roles = "Admin,Editor")]
+    [Authorize(Roles = "Admin,Editor,Staff")]
     [HttpPost("arsiv")]
     public async Task<IActionResult> Archive(string name, bool privateLesson, bool restore)
     {
+        if (!PanelAccess.Allows(User, "medya", "archive")) return Forbid();
         if (!IsUpload(name)) return NotFound();
         var link = GetLink(name, privateLesson);
         if (!restore && await db.Content.AnyAsync(x => x.Json.Contains(link)))
@@ -73,6 +75,7 @@ public class MediaController(IWebHostEnvironment environment, PortalDb db) : Con
     [RequestFormLimits(MultipartBodyLengthLimit = MaxBytes)]
     public async Task<IActionResult> Upload(IFormFile? file, bool privateLesson, CancellationToken cancellation)
     {
+        if (!PanelAccess.Allows(User, "medya", "edit")) return Forbid();
         if (file == null || file.Length is < 12 or > MaxBytes)
             return InvalidFile("En fazla 50 MB boyutunda bir dosya seçin.");
         await using var input = file.OpenReadStream();

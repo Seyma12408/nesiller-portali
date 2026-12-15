@@ -1,0 +1,9 @@
+@model AdminListItem[]
+@{ViewBag.Title = "İçerik Arşivi";}
+<div class="wrap block">
+<div class="admin-heading"><div><h1>İçerik Arşivi</h1><p>Arşivden çıkarılan içerikler taslağa döner.</p></div></div>
+@if (TempData["Message"] is string message) {<p class="admin-feedback" role="status">@message</p>}
+<div class="admin-surface">
+<form class="admin-filters" method="get"><input name="q" value="@ViewBag.Query" type="search" aria-label="Arşivde ara" placeholder="Arşivde ara"><button>Ara</button><a class="outline" href="/yonetim/arsiv">Temizle</a></form>
+@await Html.PartialAsync("_ContentTable", Model)
+</div></div>

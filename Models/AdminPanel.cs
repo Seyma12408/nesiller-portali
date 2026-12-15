@@ -24,3 +24,5 @@ public record AdminSubmissionRow(string Opportunity, string Status, DateTime Cre
 public record CourseParticipation(string Title, int Enrolled, int Completed);
 public record ParticipationReport(DateOnly Start, DateOnly End, string? Selected,
     IReadOnlyList<Course> Courses, IReadOnlyList<CourseParticipation> Rows);
+
+public record AccountPermissions(string Id, string Email, IReadOnlySet<string> Selected);

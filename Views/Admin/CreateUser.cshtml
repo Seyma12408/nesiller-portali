@@ -1,9 +1,9 @@
 @model StaffAccount
 @{ViewBag.Title="Yeni kullanıcı";}
-<div class="wrap block"><div class="admin-heading"><div><h1>Yeni kullanıcı</h1><p>Öğrenci, editör veya eğitmen hesabı oluştur.</p></div><a class="outline" href="/yonetim/kullanicilar">Kullanıcılara dön</a></div>
+<div class="wrap block"><div class="admin-heading"><div><h1>Yeni kullanıcı</h1><p>Kullanıcı hesabını ve erişim rolünü belirle.</p></div><a class="outline" href="/yonetim/kullanicilar">Kullanıcılara dön</a></div>
 <form class="form-card stack-form" asp-action="CreateUser" method="post">
 <div asp-validation-summary="All" class="form-errors"></div>
 <label asp-for="Email">E-posta</label><input asp-for="Email" required>
 <label asp-for="Password">Parola</label><input asp-for="Password" required minlength="12" autocomplete="new-password">
-<label asp-for="Role">Rol</label><select asp-for="Role"><option value="Student">Öğrenci</option><option value="Editor">Editör</option><option value="Instructor">Eğitmen</option></select><button>Hesabı oluştur</button>
+<label asp-for="Role">Rol</label><select asp-for="Role"><option value="Student">Öğrenci</option><option value="Editor">Editör</option><option value="Instructor">Eğitmen</option><option value="Staff">Yetkili personel</option><option value="Admin">Yönetici</option></select><button>Hesabı oluştur</button>
 </form></div>

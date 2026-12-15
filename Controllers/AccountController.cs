@@ -11,19 +11,31 @@ namespace Nesiller.Controllers;
 
 public class AccountController(UserManager<IdentityUser> users, SignInManager<IdentityUser> signIn, PortalDb db, ContentStore store, CourseAccess access, AccountMail mail) : Controller
 {
+    [HttpGet("/yonetim/giris")]
+    public IActionResult ManagementLogin() => PanelAccess.Allows(User, "panel") ? Redirect("/yonetim") : Login("/yonetim");
+
     [HttpGet("/giris")]
-    public IActionResult Login(string? returnUrl) => View("Credentials", new Credentials { ReturnUrl = returnUrl });
+    public IActionResult Login(string? returnUrl)
+    {
+        ViewBag.Management = IsManagementTarget(returnUrl);
+        return View("Credentials", new Credentials { ReturnUrl = returnUrl });
+    }
 
     [HttpPost("/giris")]
     public async Task<IActionResult> Login(Credentials form)
     {
+        ViewBag.Management = IsManagementTarget(form.ReturnUrl);
         if (ModelState.IsValid)
         {
             var result = await signIn.PasswordSignInAsync(form.Email.Trim(), form.Password, false, lockoutOnFailure: true);
             if (result.Succeeded)
             {
+                var account = await users.FindByNameAsync(form.Email.Trim());
+                var staff = account != null && PanelAccess.Allows(await signIn.CreateUserPrincipalAsync(account), "panel");
+                if (ViewBag.Management is true && !staff)
+                    return Redirect("/panelim");
                 if (Url.IsLocalUrl(form.ReturnUrl)) return LocalRedirect(form.ReturnUrl);
-                return Redirect("/panelim");
+                return Redirect(staff ? "/yonetim" : "/panelim");
             }
             if (result.IsNotAllowed && mail.Enabled)
                 ModelState.AddModelError("", "Giriş yapabilmek için e-posta adresinizi doğrulayın.");
@@ -31,6 +43,10 @@ public class AccountController(UserManager<IdentityUser> users, SignInManager<Id
         }
         return View("Credentials", form);
     }
+
+    private static bool IsManagementTarget(string? url) =>
+        url == "/yonetim" || url?.StartsWith("/yonetim/", StringComparison.OrdinalIgnoreCase) == true ||
+        url?.StartsWith("/yonetim?", StringComparison.OrdinalIgnoreCase) == true;
 
     [HttpGet("/kayit")]
     public IActionResult Register(string? returnUrl)
@@ -253,24 +269,34 @@ public class AccountController(UserManager<IdentityUser> users, SignInManager<Id
         return Redirect("/panelim#basvurular");
     }
 
+    [Authorize(Roles = PanelAccess.Roles), HttpGet("/yonetim/parolam")]
+    public IActionResult ManagementPassword() => View("Profile", new PasswordChange());
+
+    [Authorize(Roles = PanelAccess.Roles), HttpPost("/yonetim/parolam")]
+    public Task<IActionResult> ManagementPassword(PasswordChange form, string? repeat) =>
+        ChangePassword(form, repeat, management: true);
+
     [Authorize, HttpGet("/profil")]
     public IActionResult Profile() => View(new PasswordChange());
 
     [Authorize, HttpPost("/profil")]
-    public async Task<IActionResult> Profile(PasswordChange form)
+    public Task<IActionResult> Profile(PasswordChange form, string? repeat) => ChangePassword(form, repeat, management: false);
+
+    private async Task<IActionResult> ChangePassword(PasswordChange form, string? repeat, bool management)
     {
-        if (!ModelState.IsValid) return View(form);
+        if (form.New != repeat) ModelState.AddModelError("", "Yeni parolalar eşleşmiyor.");
+        if (!ModelState.IsValid) return View("Profile", form);
         var user = await users.GetUserAsync(User);
         if (user == null) return Challenge();
         var result = await users.ChangePasswordAsync(user, form.Current, form.New);
         if (!result.Succeeded)
         {
             ModelState.AddModelError("", "Parola değiştirilemedi. Mevcut parolanızı ve yeni parolanın koşullarını kontrol edin.");
-            return View(form);
+            return View("Profile", form);
         }
         await signIn.RefreshSignInAsync(user);
         TempData["Message"] = "Parola güncellendi.";
-        return RedirectToAction(nameof(Profile));
+        return RedirectToAction(management ? nameof(ManagementPassword) : nameof(Profile));
     }
 
     private Notice? Opportunity(string id) => store.Notices.SingleOrDefault(x => x.Id == id && x.Category is "Etkinlik" or "Gönüllülük");

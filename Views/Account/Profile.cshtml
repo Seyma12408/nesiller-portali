@@ -1,9 +1,10 @@
 @model PasswordChange
-@{ViewBag.Title="Profilim";}
-<div class="wrap block"><a href="/panelim">Panelim</a><h1>Profilim</h1><p>@User.Identity?.Name</p>
+@{var management = Context.Request.Path == "/yonetim/parolam"; if(management) Layout = "_AdminLayout"; ViewBag.Title="Şifremi Değiştir";}
+<div class="wrap block"><a class="outline" href="@(management ? "/yonetim" : "/panelim")">Panele dön</a><h1>Şifremi değiştir</h1><p>@User.Identity?.Name</p>
 @if(TempData["Message"] is string message){<p role="status">@message</p>}
-<form class="form-card stack-form" asp-controller="Account" asp-action="Profile" method="post">
+<form class="form-card stack-form" asp-controller="Account" asp-action="@(management ? "ManagementPassword" : "Profile")" method="post">
 <h2>Parolayı değiştir</h2><div asp-validation-summary="All" class="form-errors"></div>
 <label asp-for="Current">Mevcut parola</label><input asp-for="Current" autocomplete="current-password" required>
 <label asp-for="New">Yeni parola</label><input asp-for="New" autocomplete="new-password" minlength="12" required>
+<label for="repeat">Yeni parola tekrar</label><input id="repeat" name="repeat" type="password" required autocomplete="new-password" minlength="12">
 <button>Parolayı güncelle</button></form></div>

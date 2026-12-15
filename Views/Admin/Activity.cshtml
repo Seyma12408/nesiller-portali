@@ -2,6 +2,15 @@
 @{ViewBag.Title="İşlem Günlüğü";}
 <div class="wrap block"><div class="admin-heading"><div><h1>İşlem Günlüğü</h1><p>Son 100 içerik, başvuru ve yetki değişikliği.</p></div></div>
 <div class="admin-surface">
+<form class="admin-filters" method="get">
+<label>Kullanıcı <input name="kullanici" type="search" value="@Context.Request.Query["kullanici"]"></label>
+<label>İşlem <select name="islem"><option value="">Tümü</option>
+@foreach(var operation in (string[])ViewBag.Operations){<option selected="@(Context.Request.Query["islem"].ToString() == operation)">@operation</option>}
+</select></label>
+<label>Başlangıç <input name="baslangic" type="date" value="@Context.Request.Query["baslangic"]"></label>
+<label>Bitiş <input name="bitis" type="date" value="@Context.Request.Query["bitis"]"></label>
+<button>Filtrele</button><a class="outline" href="/yonetim/aktivite">Temizle</a>
+</form>
 @if(Model.Length==0){<p class="admin-empty">Henüz kayıtlı işlem yok.</p>}
 else{
 <div class="table-wrap"><table><thead><tr><th>Tarih ve saat (TSİ)</th><th>Kullanıcı</th><th>İşlem</th><th>Ayrıntı</th></tr></thead><tbody>
