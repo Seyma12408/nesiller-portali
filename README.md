@@ -102,3 +102,30 @@ Yeni işler için `main` üzerinden dal açın, değişikliği küçük commit'l
 | 3 | Test yayını ve SMTP | Şirketin verdiği ayarlarla test adresinde giriş, kayıtlı eğitime erişim ve PDF indirme doğrulanır. Test hesabına doğrulama ve parola sıfırlama e-postası ulaşır. |
 
 İlk ortak kontrol için bir eğitimi **Yönetim** ekranında düzenleyin, bir öğrenci hesabıyla kapsayıcı eğitime kaydolun, videoyu altyazıyla oynatın ve PDF'yi açın.
+
+## v8 yönetim ve tasarımlar
+
+Ana sayfa, eğitim kataloğu, video izleme, kaynak kütüphanesi ve proje çıktıları referans düzenine göre güncellendi. Eğitim fotoğrafları ve ders materyalleri aynı dosyalardan yüklenir.
+
+- **Yönetim → Site Görünümü** üzerinden logo bağlantısını, site adını, ana başlığı, alt başlığı, alt bilgi metnini ve ana sayfada gösterilen bölümleri düzenleyin.
+- Eğitim, kaynak, proje ve duyuru listesinden kayıtları ekleyin, güncelleyin veya arşive taşıyın. Arşivlenen bir kaydı **Arşivlendi** filtresinde bulabilirsiniz. **Taslağa al** işlemi kaydı tekrar düzenlenebilir yapar. Yayımlamak için yayın durumunu tekrar seçin.
+- **Medya** ekranında PDF ve diğer yüklemeler listelenir. Bir içeriğin kullandığı dosyanın bağlantısını değiştirmeden orijinal dosyayı arşivleyemezsiniz. Arşivlenen dosyalar geri alınabilir.
+- **Kullanıcılar ve Yetkiler** üzerinden öğrenci, editör ve eğitmen oluşturabilir, rollerini değiştirebilir veya hesapları askıya alabilirsiniz. Askıya alınan hesapların aktif oturumları iptal edilir.
+- Ders düzenleme ekranından ders ekleyebilir veya ilerleme kayıtlarının sırasını bozmayan dersleri kaldırabilirsiniz.
+
+v7'den yükseltmek için aynı PostgreSQL veritabanına bağlanın. Eski çalıştırma klasöründen kişisel medya yüklemelerini, varsa `App_Data/MediaArchive` arşivini ve özel ders yüklemelerini yeni klasörde eşdeğer konuma kopyalayın. İçerik, kullanıcı hesabı ve yönetim ayarı veritabanında tutulur.
+
+## Yerel Docker ile açma (5081)
+
+Docker Desktop çalışırken bu klasörde PowerShell açın. İlk kurulumda ayrı bir Docker PostgreSQL veritabanı oluşturulur. Daha önce bu Docker veritabanını başlattıysanız aynı veritabanı parolasını kullanın. Bağlantı biçimiyle uyumluluk için yerel Docker veritabanı parolasında harf ve rakam kullanın.
+
+```powershell
+$env:NESILLER_DB_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'Docker PostgreSQL parolası' -AsSecureString)).Password
+$env:NESILLER_ADMIN_EMAIL = Read-Host 'İlk yönetici e-postası'
+$env:NESILLER_ADMIN_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host 'İlk yönetici parolası' -AsSecureString)).Password
+docker compose -f compose.local.yaml up --build
+```
+
+[Portal](http://localhost:5081) · [Yönetim](http://localhost:5081/yonetim) · [Eğitim katılım raporu](http://localhost:5081/yonetim/raporlar)
+
+Docker kullanmadan kaynak kodu çalıştırmak için mevcut PostgreSQL bağlantısını yukarıdaki Windows adımlarında ayarlayıp `dotnet run --urls http://localhost:5081` çalıştırın. Aynı portta Docker çalışıyorsa 5080'i kullanın.

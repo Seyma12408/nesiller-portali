@@ -92,6 +92,9 @@ public class ContentStore(PortalDb db)
         .Select(x => JsonSerializer.Deserialize<T>(x.Json)!)
         .ToArray();
 
+    public SiteAppearance Appearance => Entries("site").SingleOrDefault(x => x.Id == "appearance") is ContentEntry row
+        ? JsonSerializer.Deserialize<SiteAppearance>(row.Json) ?? new() : new();
+
     public Course[] Courses => Published<Course>("egitim");
     public Resource[] Resources => Published<Resource>("kaynak");
     public Project[] Projects => Published<Project>("proje");

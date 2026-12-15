@@ -6,7 +6,7 @@
 <div class="admin-surface">
 <form class="admin-filters" action="/yonetim/@kind">
 <input name="q" type="search" aria-label="Başlığa göre filtrele" placeholder="Başlığa göre filtrele…" value="@ViewBag.Query">
-<select name="durum" aria-label="Yayın durumu"><option value="">Tüm durumlar</option>@foreach(var state in ContentStore.States){<option selected="@(state==(string?)ViewBag.State)">@state</option>}</select>
+<select name="durum" aria-label="Yayın durumu"><option value="">Tüm durumlar</option>@foreach(var state in ContentStore.States.Append("Arşivlendi")){<option selected="@(state==(string?)ViewBag.State)">@state</option>}</select>
 <button>Filtrele</button>
 @if(!string.IsNullOrEmpty((string?)ViewBag.Query) || !string.IsNullOrEmpty((string?)ViewBag.State)){<a href="/yonetim/@kind">Temizle</a>}
 </form>

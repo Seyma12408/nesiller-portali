@@ -20,3 +20,7 @@ public static class AdminPanel
 
 public record AdminListItem(string Kind, string Id, string Title, string State, bool Featured);
 public record AdminSubmissionRow(string Opportunity, string Status, DateTime Created);
+
+public record CourseParticipation(string Title, int Enrolled, int Completed);
+public record ParticipationReport(DateOnly Start, DateOnly End, string? Selected,
+    IReadOnlyList<Course> Courses, IReadOnlyList<CourseParticipation> Rows);

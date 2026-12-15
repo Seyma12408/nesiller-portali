@@ -4,7 +4,7 @@
 {
  <article class="card resource">
  <a class="book @r.CourseId" href="/kaynaklar/@r.Id"><img src="@r.CoverUrl" alt="@r.Title"></a>
- <div class="card-body"><small>@r.Type · @r.FileType · @r.Language</small><h3><a href="/kaynaklar/@r.Id">@r.Title</a></h3><p>@r.Summary</p><div class="actions"><a class="outline" href="/kaynaklar/@r.Id">İncele</a>@if(r.FileUrl != null){<a class="button" href="@r.FileUrl" download>İndir</a>}</div></div>
+ <div class="card-body"><h3><a href="/kaynaklar/@r.Id">@r.Title</a></h3><p>@r.Summary</p><div class="actions"><span class="file-tag">@r.FileType</span><a class="outline" href="/kaynaklar/@r.Id">İncele</a>@if(r.FileUrl != null){<a class="button" href="@r.FileUrl" download>İndir</a>}</div></div>
  </article>
 }
 </div>

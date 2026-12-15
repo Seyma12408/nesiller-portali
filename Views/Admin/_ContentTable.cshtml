@@ -5,7 +5,14 @@ else{
 @foreach(var item in Model)
 {
     <tr><td><strong>@item.Title</strong></td><td>@AdminPanel.Label(item.Kind)</td><td><span class="status-tag @AdminPanel.Badge(item.State)">@item.State</span></td><td>@(item.Featured ? "Öne çıkarıldı" : "—")</td>
-    <td>@if(!User.IsInRole("Instructor") || User.IsInRole("Admin") || User.IsInRole("Editor") || item.State!="Yayımlandı"){<a class="outline" href="/yonetim/@item.Kind/duzenle/@item.Id">Düzenle</a>}</td></tr>
+    <td><div class="actions">
+    @if(item.State!="Arşivlendi" && (!User.IsInRole("Instructor") || User.IsInRole("Admin") || User.IsInRole("Editor") || item.State!="Yayımlandı")){<a class="outline" href="/yonetim/@item.Kind/duzenle/@item.Id">Düzenle</a>}
+    @if(User.IsInRole("Admin") || User.IsInRole("Editor")){
+      <form asp-controller="Admin" asp-action="Archive" asp-route-kind="@item.Kind" method="post">
+      <input name="id" value="@item.Id" type="hidden">
+      <button name="restore" value="@(item.State=="Arşivlendi"?"true":"false")">@(item.State=="Arşivlendi"?"Taslağa al":"Arşivle")</button>
+      </form>
+    }</div></td></tr>
 }
 </tbody></table></div>
 }

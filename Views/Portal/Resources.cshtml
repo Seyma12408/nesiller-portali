@@ -1,12 +1,23 @@
 @model Resource[]
-@{ViewBag.Title="Kaynak Kütüphanesi";}
-<div class="wrap block"><div class="crumb"><a href="/">Ana Sayfa</a> / Kaynaklar</div><h1>Kaynak Kütüphanesi</h1><p>Eğitim ve proje materyallerini keşfedin.</p>
-<form class="filters" action="/kaynaklar"><input name="q" value="@ViewBag.Query" aria-label="Kaynak ara" placeholder="Kaynak ara…">
-<select name="tur" aria-label="İçerik türü"><option value="">Tüm türler</option>@foreach(var item in new[]{"Rehberler","Etkinlik Planları","Videolar","Sunumlar","Raporlar"}){<option selected="@(item==(string?)ViewBag.Type)">@item</option>}</select>
-<select name="konu" aria-label="Konu"><option value="">Tüm konular</option>@foreach(var item in Store.Courses){<option selected="@(item.Topic==(string?)ViewBag.Topic)">@item.Topic</option>}</select>
-<select name="proje" aria-label="İlgili proje"><option value="">Tüm projeler</option>@foreach(var item in Store.Projects){<option value="@item.Id" selected="@(item.Id==(string?)ViewBag.Project)">@item.Title</option>}</select>
+@{ViewBag.Title="Kaynak Kütüphanesi"; string? type=ViewBag.Type;}
+<div class="wrap block library-page"><div class="crumb"><a href="/">Ana Sayfa</a> › Kaynaklar</div>
+<div class="page-intro"><div><h1>Kaynak Kütüphanesi</h1><p>Eğitim yolculuğunuzda size rehberlik edecek içerikler.</p></div><div class="page-search"><input form="library-filters" name="q" value="@ViewBag.Query" aria-label="Kaynak ara" placeholder="Kaynak ara…" type="search"></div></div>
+<div class="library-grid">
+<form class="catalog-filter library-filter" id="library-filters" action="/kaynaklar">
+<input type="hidden" name="tur" value="@type">
+<fieldset><legend>Konu</legend><label class="check"><input type="radio" name="konu" value="" checked="@string.IsNullOrEmpty((string?)ViewBag.Topic)"> Tümü</label>
+@foreach(var topic in Store.Courses.Select(c=>c.Topic).Distinct()){<label class="check"><input type="radio" name="konu" value="@topic" checked="@(topic==(string?)ViewBag.Topic)"> @topic</label>}</fieldset>
+<fieldset><legend>Hedef kitle</legend><label class="check"><input type="radio" name="hedef" value="" checked="@string.IsNullOrEmpty((string?)ViewBag.Audience)"> Tümü</label>
+@foreach(var audience in Store.Courses.Select(c=>c.Audience).Distinct()){<label class="check"><input type="radio" name="hedef" value="@audience" checked="@(audience==(string?)ViewBag.Audience)"> @audience</label>}</fieldset>
+<fieldset><legend>İlgili proje</legend><label class="check"><input type="radio" name="proje" value="" checked="@string.IsNullOrEmpty((string?)ViewBag.Project)"> Tümü</label>
+@foreach(var item in Store.Projects){<label class="check"><input type="radio" name="proje" value="@item.Id" checked="@(item.Id==(string?)ViewBag.Project)"> @item.Title</label>}</fieldset>
 <select name="dil" aria-label="Dil"><option value="">Tüm diller</option>@foreach(var language in Store.Resources.Select(r=>r.Language).Distinct()){<option selected="@(language==(string?)ViewBag.Language)">@language</option>}</select>
-<select name="gorunum" aria-label="Görünüm"><option value="kart">Kart görünümü</option><option value="liste" selected="@((bool)ViewBag.List)">Liste görünümü</option></select><button>Uygula</button></form>
-<p>@Model.Length kaynak bulundu. <a href="/kaynaklar">Temizle</a></p>
+<select name="gorunum" aria-label="Görünüm"><option value="kart">Kart görünümü</option><option value="liste" selected="@(ViewBag.List is true)">Liste görünümü</option></select>
+<button>Filtrele</button><a href="/kaynaklar">Temizle</a></form>
+<div>
+<div class="tabs resource-tabs" aria-label="Kaynak türleri">
+@foreach(var tab in new[]{"","Videolar","Rehberler","Etkinlik Planları","Sunumlar","Raporlar"}){
+<a class="@((type??"")==tab?"active":"")" asp-action="Resources" asp-route-tur="@tab" asp-route-q="@((string?)ViewBag.Query)" asp-route-proje="@((string?)ViewBag.Project)" asp-route-konu="@((string?)ViewBag.Topic)" asp-route-hedef="@((string?)ViewBag.Audience)" asp-route-dil="@((string?)ViewBag.Language)" asp-route-gorunum="@(ViewBag.List is true ? "liste" : null)">@(tab==""?"Tümü":tab)</a>}
+</div>
 @if(Model.Length == 0){<p>Bu filtrelerle eşleşen kaynak bulunamadı.</p>}
-@await Html.PartialAsync("_Resources",Model)</div>
+@await Html.PartialAsync("_Resources",Model)</div></div></div>

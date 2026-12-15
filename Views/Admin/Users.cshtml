@@ -1,17 +1,32 @@
 @model Microsoft.AspNetCore.Identity.IdentityUser[]
 @inject Microsoft.AspNetCore.Identity.UserManager<Microsoft.AspNetCore.Identity.IdentityUser> Users
-@{ViewBag.Title="Kullanıcılar";}
-<div class="wrap block"><h1>Kullanıcılar</h1>
-<div class="table-wrap"><table><thead><tr><th>Hesap</th><th>Yetki</th></tr></thead><tbody>
+@{ViewBag.Title="Kullanıcılar ve Yetkiler";}
+<div class="wrap block"><div class="admin-heading"><div><h1>Kullanıcılar ve Yetkiler</h1><p>Hesapları, erişimi ve görev rollerini yönet.</p></div><a class="button" href="/yonetim/kullanicilar/yeni">Yeni kullanıcı</a></div>
+@if(TempData["Message"] is string message){<p class="admin-feedback" role="status">@message</p>}
+<details class="admin-surface"><summary>Roller hangi işlemleri yapabilir?</summary>
+<ul><li>Yönetici: içerik, site görünümü, hesaplar, roller ve işlem günlüğü.</li>
+<li>Editör: içerik yayımlama ve arşivleme, medya, site görünümü, başvurular ve iletişim.</li>
+<li>Eğitmen: eğitim ve kaynak taslakları ile ders dosyası yükleme.</li>
+<li>Öğrenci: kendi kaydı, ders ilerlemesi, kaynakları ve başvuruları.</li></ul>
+</details>
+<div class="admin-surface">
+<form class="admin-filters" action="/yonetim/kullanicilar"><input name="q" type="search" aria-label="E-posta ara" placeholder="E-posta ara…" value="@ViewBag.Query"><button>Ara</button></form>
+<div class="table-wrap"><table><thead><tr><th>Hesap</th><th>Durum</th><th>Yetki</th><th>Hesap işlemi</th></tr></thead><tbody>
 @foreach(var account in Model)
 {
  var roles=await Users.GetRolesAsync(account);
- <tr><td>@account.Email</td><td>
+ var suspended=account.LockoutEnd == DateTimeOffset.MaxValue;
+ var locked=account.LockoutEnd > DateTimeOffset.UtcNow;
+ <tr><td>@account.Email</td><td><span class="status-tag @(locked?"warning":"success")">@(suspended?"Askıda":locked?"Geçici kilitli":"Aktif")</span></td><td>
  @if(roles.Contains("Admin")){<span>Yönetici</span>}
  else{
  <form asp-controller="Admin" asp-action="SetRole" method="post"><input name="id" value="@account.Id" type="hidden">
  <select name="role" aria-label="Rol"><option value="Student">Öğrenci</option><option value="Editor" selected="@roles.Contains("Editor")">Editör</option><option value="Instructor" selected="@roles.Contains("Instructor")">Eğitmen</option></select>
  <button>Güncelle</button></form>
- }</td></tr>
+ }</td><td>
+ @if(!roles.Contains("Admin")){
+ <form asp-action="SetUserStatus" method="post"><input name="id" value="@account.Id" type="hidden"><button name="suspend" value="@(locked?"false":"true")">@(locked?"Yeniden aç":"Askıya al")</button></form>
+ }
+ </td></tr>
 }
-</tbody></table></div></div>
+</tbody></table></div></div></div>

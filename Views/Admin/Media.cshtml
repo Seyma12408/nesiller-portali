@@ -1,13 +1,25 @@
-@{Layout = "_AdminLayout"; ViewBag.Title="Medya";}
-<div class="wrap block"><h1>Medya</h1>
-<p>Yayıma uygun dosyaları yükleyin. Yüklenen dosyaya, bağlantısını bilen ziyaretçiler erişebilir.</p>
-@if(TempData["MediaUrl"] is string link){
-<p role="status">Dosya yüklendi. Bu bağlantıyı içerik formundaki ilgili alana yapıştırın.</p>
-<input readonly value="@link" aria-label="Dosya bağlantısı" size="55">
-}
+@model MediaItem[]
+@{Layout = "_AdminLayout"; ViewBag.Title="Medya ve PDF"; var archive = ViewBag.Archive is true;}
+<div class="wrap block">
+<div class="admin-heading"><div><h1>Medya ve PDF</h1><p>Görsel, belge ve ders videosu yükle. İçerik formuna dosya bağlantısını ekle.</p></div></div>
+@if(TempData["MediaMessage"] is string message){<p role="status" class="admin-feedback">@message</p>}
+@if(TempData["MediaUrl"] is string link){<div class="admin-feedback"><p role="status">Dosya yüklendi. Bu bağlantıyı içerik formunda kullanabilirsin.</p><input readonly value="@link" aria-label="Dosya bağlantısı"></div>}
 <form class="form-card stack-form" asp-controller="Media" asp-action="Upload" enctype="multipart/form-data" method="post">
 <div asp-validation-summary="All" class="form-errors"></div>
 <label for="file">Medya dosyası (en fazla 50 MB)</label><input id="file" name="file" type="file" accept=".jpg,.jpeg,.png,.webp,.mp4,.pdf,.vtt" required>
 <label><input type="checkbox" name="privateLesson" value="true"> Kayıt gerektiren ders için özel dosya</label>
-<button>Yükle</button>
-</form></div>
+<button>Yükle</button></form>
+<section class="admin-surface"><div class="section-head"><h2>@(archive ? "Medya arşivi" : "Yüklenen dosyalar")</h2><a href="@(archive ? "/yonetim/medya" : "/yonetim/medya?archive=true")">@(archive ? "Dosyalara dön" : "Arşivi aç")</a></div>
+<form class="admin-filters" action="/yonetim/medya"><input name="q" value="@ViewBag.Query" placeholder="Dosya adı veya türü (ör. PDF)" aria-label="Dosya ara"><input type="hidden" name="archive" value="@(archive?"true":"false")"><button>Ara</button></form>
+@if(Model.Length==0){<p>Gösterilecek yükleme bulunamadı.</p>}
+else{
+<div class="table-wrap"><table><thead><tr><th>Dosya</th><th>Erişim</th><th>Boyut</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>
+@foreach(var file in Model){
+<tr><td><code>@file.Link</code></td><td>@(file.IsPrivate?"Özel ders":"Açık")</td><td>@Math.Ceiling(file.Bytes / 1024d) KB</td><td>@(file.Archived ? "Arşivde" : file.InUse ? "Kullanılıyor" : "Bağlantısı yok")</td><td><div class="actions">
+@if(!file.Archived && !file.IsPrivate){<a class="outline" href="@file.Link" target="_blank" rel="noopener">Aç</a>}
+@if((User.IsInRole("Admin") || User.IsInRole("Editor")) && (file.Archived || !file.InUse)){
+<form asp-controller="Media" asp-action="Archive" method="post"><input type="hidden" name="name" value="@file.Name"><input type="hidden" name="privateLesson" value="@(file.IsPrivate?"true":"false")"><button name="restore" value="@(file.Archived?"true":"false")">@(file.Archived?"Geri al":"Arşivle")</button></form>}
+</div></td></tr>
+}
+</tbody></table></div>}
+</section></div>

@@ -1,11 +1,19 @@
 @model Project
 @{ViewBag.Title=Model.Title; string selected=ViewBag.Section;}
-<div class="wrap block"><div class="crumb"><a href="/">Ana Sayfa</a> / <a href="/projeler">Projeler</a></div><h1>@Model.Title</h1><p>@Model.Summary</p>
+<div class="wrap block project-page"><div class="crumb"><a href="/">Ana Sayfa</a> / <a href="/projeler">Projeler</a></div><h1>@Model.Title</h1><p class="project-intro">@Model.Summary</p>
 <img class="project-banner" src="@Model.ImageUrl" alt="">
-<nav class="tabs" aria-label="Proje bölümleri">@foreach(var t in new[]{("genel","Genel Bakış"),("faaliyetler","Faaliyetler"),("ciktilar","Proje Çıktıları"),("galeri","Galeri"),("is-birlikleri","İş Birlikleri")}){<a class="@(t.Item1==selected?"active":"")" href="?bolum=@t.Item1">@t.Item2</a>}</nav>
+<nav class="tabs content-tabs" aria-label="Proje bölümleri">@foreach(var t in new[]{("genel","Genel Bakış"),("faaliyetler","Faaliyetler"),("ciktilar","Proje Çıktıları"),("galeri","Galeri"),("is-birlikleri","İş Birlikleri")}){<a class="@(t.Item1==selected?"active":"")" href="?bolum=@t.Item1">@t.Item2</a>}</nav>
 @switch(selected)
 {
-case "ciktilar": <h2>Proje Çıktıları</h2><p>Proje kapsamında hazırlanan örnek materyaller.</p>@await Html.PartialAsync("_Resources",Store.Outputs(Model.Id).ToArray()) break;
+case "ciktilar":
+string? type=ViewBag.OutputType;
+var outputs=Store.Outputs(Model.Id).Where(r=>type switch {"video"=>r.Type=="Videolar","rapor"=>r.Type=="Raporlar","dokuman"=>r.Type is not ("Videolar" or "Raporlar"),_=>true}).ToArray();
+<div class="section-head"><div><h2>Proje Çıktıları</h2><p class="project-intro">Proje kapsamında hazırlanan materyaller.</p></div>
+<div class="tabs resource-tabs">@foreach(var t in new[]{("","Tümü"),("video","Videolar"),("dokuman","Dokümanlar"),("rapor","Raporlar")}){<a class="@((type??"")==t.Item1?"active":"")" asp-action="ProjectDetail" asp-route-id="@Model.Id" asp-route-bolum="ciktilar" asp-route-tur="@t.Item1">@t.Item2</a>}</div></div>
+@if(outputs.Length==0){<p>Bu türde proje çıktısı bulunamadı.</p>}
+<div class="grid">@foreach(var output in outputs){<article class="output-card"><span class="file-tag">@output.FileType</span><h3><a href="/kaynaklar/@output.Id">@output.Title</a></h3><p>@output.Summary</p>
+<div class="actions"><a class="outline" href="/kaynaklar/@output.Id">İncele</a>@if(output.FileUrl!=null){<a class="button" href="@output.FileUrl" download>İndir</a>}</div></article>}</div>
+break;
 case "faaliyetler": <h2>Faaliyetler</h2><p>@(Model.Activities ?? "Bu proje için faaliyet takvimi henüz paylaşılmadı.")</p> break;
 case "galeri": <h2>Galeri</h2>@if(Model.Gallery is {Length: > 0}){<div class="grid gallery">@foreach(var photo in Model.Gallery){<img src="@photo" alt="@Model.Title proje galerisi"></img>}</div>}else{<p>Onaylı proje fotoğrafları henüz paylaşılmadı.</p>} break;
 case "is-birlikleri": <h2>İş Birlikleri</h2><p>@(Model.Partners ?? "İş birliği bilgileri henüz paylaşılmadı.")</p> break;

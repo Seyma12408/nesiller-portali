@@ -27,12 +27,14 @@
 }
 <a href="/yonetim/medya" aria-current="@Active("/yonetim/medya")"><span aria-hidden="true">▧</span> Medya</a></div>
 @if(canPublish){
+<div class="nav-group"><div class="nav-label">Görünüm</div><a href="/yonetim/site" aria-current="@Active("/yonetim/site")"><span aria-hidden="true">▣</span> Site Görünümü</a></div>
 <div class="nav-group"><div class="nav-label">Katılım</div>
 <a href="/yonetim/basvurular" aria-current="@Active("/yonetim/basvurular")"><span aria-hidden="true">☷</span> Başvurular</a>
 <a href="/yonetim/mesajlar" aria-current="@Active("/yonetim/mesajlar")"><span aria-hidden="true">✉</span> İletişim Mesajları</a></div>
 }
 @if(User.IsInRole("Admin")){
 <div class="nav-group"><div class="nav-label">Sistem</div>
+<a href="/yonetim/raporlar" aria-current="@Active("/yonetim/raporlar")"><span aria-hidden="true">▥</span> Eğitim Katılım Raporu</a>
 <a href="/yonetim/kullanicilar" aria-current="@Active("/yonetim/kullanicilar")"><span aria-hidden="true">♙</span> Kullanıcılar ve Yetkiler</a>
 <a href="/yonetim/aktivite" aria-current="@Active("/yonetim/aktivite")"><span aria-hidden="true">◷</span> İşlem Günlüğü</a></div>
 }

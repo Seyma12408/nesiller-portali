@@ -1,4 +1,6 @@
 using System.Text.Json;
+using System.Text;
+using System.Security.Cryptography;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Authorization;
@@ -19,7 +21,7 @@ public class AdminController(PortalDb db, ContentStore store, UserManager<Identi
     public async Task<IActionResult> Dashboard()
     {
         var counts = await db.Content.AsNoTracking()
-            .Where(x => !IsInstructor || x.Kind == "egitim" || x.Kind == "kaynak")
+            .Where(x => ContentStore.Kinds.Contains(x.Kind) && x.State != "Arşivlendi" && (!IsInstructor || x.Kind == "egitim" || x.Kind == "kaynak"))
             .GroupBy(x => new { x.Kind, x.State })
             .Select(group => new ContentCount(group.Key.Kind, group.Key.State, group.Count()))
             .ToArrayAsync();
@@ -51,12 +53,58 @@ public class AdminController(PortalDb db, ContentStore store, UserManager<Identi
     public async Task<IActionResult> Activity() =>
         View(await db.AdminActivities.AsNoTracking().OrderByDescending(x => x.Created).Take(100).ToArrayAsync());
 
+    [Authorize(Roles = "Admin,Editor")]
+    [HttpPost("{kind}/arsiv")]
+    public async Task<IActionResult> Archive(string kind, string id, bool restore)
+    {
+        if (!ContentStore.Kinds.Contains(kind)) return NotFound();
+        var before = await db.Content.AsNoTracking().SingleOrDefaultAsync(x => x.Kind == kind && x.Id == id);
+        if (before == null) return NotFound();
+        if (restore != (before.State == "Arşivlendi")) return Conflict();
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var affected = await db.Content.Where(x => x.Kind == kind && x.Id == id && x.State == before.State && x.Json == before.Json)
+            .ExecuteUpdateAsync(set => set.SetProperty(x => x.State, restore ? "Taslak" : "Arşivlendi"));
+        if (affected != 1) return Conflict();
+        using var content = JsonDocument.Parse(before.Json);
+        Record(restore ? "Arşivden çıkarıldı" : "İçerik arşivlendi", content.RootElement.GetProperty("Title").GetString() ?? id);
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        TempData["Message"] = restore ? "İçerik taslak olarak geri alındı." : "İçerik arşive taşındı.";
+        return RedirectToAction(nameof(Index), new { kind, durum = restore ? "Taslak" : null });
+    }
+
+    [Authorize(Roles = "Admin,Editor")]
+    [HttpGet("site")]
+    public IActionResult Appearance() => View(store.Appearance);
+
+    [Authorize(Roles = "Admin,Editor")]
+    [HttpPost("site")]
+    public async Task<IActionResult> Appearance(SiteAppearance form)
+    {
+        if (!string.IsNullOrWhiteSpace(form.Logo) && (!ValidMedia(form.Logo) ||
+            !Regex.IsMatch(form.Logo.Split('?', '#')[0], @"\.(png|jpg|jpeg|webp)$", RegexOptions.IgnoreCase)))
+            ModelState.AddModelError(nameof(form.Logo), "Logo için geçerli bir PNG, JPEG veya WebP bağlantısı girin.");
+        if (!ModelState.IsValid) return View(form);
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var json = JsonSerializer.Serialize(form);
+        await db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO "Content" ("Kind","Id","Json","State","Featured")
+            VALUES ('site','appearance',{json},'Yayımlandı',false)
+            ON CONFLICT ("Kind","Id") DO UPDATE SET "Json"=EXCLUDED."Json"
+            """);
+        Record("Site görünümü güncellendi", "Ana sayfa ve marka");
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        TempData["Message"] = "Site görünümü kaydedildi.";
+        return RedirectToAction(nameof(Appearance));
+    }
+
     private AdminListItem[] FindItems(IEnumerable<string> kinds, string? q, string? state)
     {
         var query = q?.Trim();
         var comparison = CultureInfo.GetCultureInfo("tr-TR").CompareInfo;
         return kinds.SelectMany(store.Entries)
-            .Where(x => string.IsNullOrEmpty(state) || x.State == state)
+            .Where(x => string.IsNullOrEmpty(state) ? x.State != "Arşivlendi" : x.State == state)
             .Select(x =>
             {
                 using var data = JsonDocument.Parse(x.Json);
@@ -79,6 +127,7 @@ public class AdminController(PortalDb db, ContentStore store, UserManager<Identi
         if (id is null) return View(new EditContent());
         var entry = store.Entries(kind).SingleOrDefault(x => x.Id == id);
         if (entry is null) return NotFound();
+        if (entry.State == "Arşivlendi") return Conflict("Düzenlemeden önce içeriği arşivden çıkarın.");
         if (IsInstructor && entry.State == "Yayımlandı") return Forbid();
         var form = kind switch
         {
@@ -89,6 +138,7 @@ public class AdminController(PortalDb db, ContentStore store, UserManager<Identi
         };
         form.State = entry.State;
         form.Featured = entry.Featured;
+        form.Revision = Revision(entry);
         return View(form);
     }
 
@@ -99,10 +149,21 @@ public class AdminController(PortalDb db, ContentStore store, UserManager<Identi
         if (!CanEdit(kind)) return Forbid();
         var entry = id is null ? null : await db.Content.FindAsync(kind, id);
         if (id is not null && entry is null) return NotFound();
+        if (entry?.State == "Arşivlendi") return Conflict("Düzenlemeden önce içeriği arşivden çıkarın.");
+        if (entry != null && form.Revision != null && form.Revision != Revision(entry))
+            return Conflict("Bu içerik başka bir işlemle değişti. Listeye dönüp güncel sürümü açın.");
         if (!ContentStore.States.Contains(form.State)) return BadRequest();
         if (IsInstructor && (form.State == "Yayımlandı" || entry?.State == "Yayımlandı")) return Forbid();
 
         var lessons = form.Lessons.Where(x => !string.IsNullOrWhiteSpace(x.Title)).ToArray();
+        if (kind == "egitim" && entry != null && form.Revision != null)
+        {
+            var existing = JsonSerializer.Deserialize<Course>(entry.Json)!;
+            var progress = await db.Studies.Where(x => x.CourseId == existing.Id).Select(x => x.Number).Distinct().ToArrayAsync();
+            if (progress.Any(number => number <= existing.Lessons.Length &&
+                (number > lessons.Length || lessons[number - 1].OriginalNumber != number)))
+                ModelState.AddModelError("", "Öğrenci ilerlemesi bulunan derslerin sırası değiştirilemez ve dersler kaldırılamaz.");
+        }
         var gallery = (form.Gallery ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var links = new[] { form.Image, form.File }.Concat(gallery)
             .Concat(lessons.SelectMany(x => new[] { x.Video, x.Material, x.Captions }));
@@ -140,13 +201,7 @@ public class AdminController(PortalDb db, ContentStore store, UserManager<Identi
             return View(form);
         }
 
-        if (entry == null)
-        {
-            id = Guid.NewGuid().ToString("N");
-            entry = new ContentEntry { Kind = kind, Id = id };
-            db.Content.Add(entry);
-        }
-        var key = entry.Id;
+        var key = entry?.Id ?? Guid.NewGuid().ToString("N");
         object value = kind switch
         {
             "egitim" => new Course(key, form.Title, form.Category!, form.Summary,
@@ -156,12 +211,24 @@ public class AdminController(PortalDb db, ContentStore store, UserManager<Identi
             "proje" => new Project(key, form.Title, form.Summary, form.Image ?? "/media/proje.webp", form.Category!, form.Extra, form.Partners, gallery),
             _ => new Notice(key, form.Title, form.Summary, form.Category!, form.Image, form.Date, form.Deadline)
         };
-        Record(db.Entry(entry).State == EntityState.Added ? "İçerik eklendi" : "İçerik güncellendi",
-            $"{form.Title} · {form.State}");
-        entry.Json = JsonSerializer.Serialize(value);
-        entry.State = form.State;
-        entry.Featured = !IsInstructor && form.Featured;
+        var json = JsonSerializer.Serialize(value);
+        var featured = !IsInstructor && form.Featured;
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        if (entry == null)
+        {
+            db.Content.Add(new ContentEntry { Kind = kind, Id = key, Json = json, State = form.State, Featured = featured });
+        }
+        else
+        {
+            var updated = await db.Content.Where(x => x.Kind == kind && x.Id == key && x.Json == entry.Json &&
+                x.State == entry.State && x.Featured == entry.Featured)
+                .ExecuteUpdateAsync(set => set.SetProperty(x => x.Json, json).SetProperty(x => x.State, form.State)
+                    .SetProperty(x => x.Featured, featured));
+            if (updated != 1) return Conflict("Bu içerik başka bir işlemle değişti.");
+        }
+        Record(entry == null ? "İçerik eklendi" : "İçerik güncellendi", $"{form.Title} · {form.State}");
         await db.SaveChangesAsync();
+        await transaction.CommitAsync();
         TempData["Message"] = "İçerik kaydedildi.";
         return RedirectToAction(nameof(Index), new { kind });
     }
@@ -193,7 +260,60 @@ public class AdminController(PortalDb db, ContentStore store, UserManager<Identi
 
     [Authorize(Roles = "Admin")]
     [HttpGet("kullanicilar")]
-    public async Task<IActionResult> Users() => View(await users.Users.OrderBy(u => u.Email).ToArrayAsync());
+    public async Task<IActionResult> Users(string? q)
+    {
+        ViewBag.Query = q;
+        var search = q?.Trim().ToUpperInvariant();
+        return View(await users.Users.Where(x => string.IsNullOrEmpty(search) || (x.NormalizedEmail != null && x.NormalizedEmail.Contains(search)))
+            .OrderBy(u => u.Email).ToArrayAsync());
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpGet("kullanicilar/yeni")]
+    public IActionResult CreateUser() => View(new StaffAccount());
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost("kullanicilar/yeni")]
+    public async Task<IActionResult> CreateUser(StaffAccount form)
+    {
+        if (form.Role is not ("Student" or "Editor" or "Instructor")) return BadRequest();
+        if (!ModelState.IsValid) return View(form);
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var user = new IdentityUser { Email = form.Email.Trim(), UserName = form.Email.Trim(), LockoutEnabled = true };
+        var created = await users.CreateAsync(user, form.Password);
+        if (!created.Succeeded)
+        {
+            foreach (var error in created.Errors)
+                ModelState.AddModelError("", error.Code.StartsWith("Duplicate", StringComparison.Ordinal)
+                    ? "Bu e-posta adresi zaten kayıtlı." : "En az 12 karakterli, büyük harf, küçük harf ve rakam içeren parola kullanın.");
+            return View(form);
+        }
+        if (form.Role != "Student" && !(await users.AddToRoleAsync(user, form.Role)).Succeeded) return BadRequest();
+        Record("Kullanıcı oluşturuldu", user.Email + " · " + form.Role);
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        TempData["Message"] = "Kullanıcı hesabı oluşturuldu.";
+        return RedirectToAction(nameof(Users));
+    }
+
+    [Authorize(Roles = "Admin")]
+    [HttpPost("kullanicilar/durum")]
+    public async Task<IActionResult> SetUserStatus(string id, bool suspend)
+    {
+        var user = await users.FindByIdAsync(id);
+        if (user == null) return NotFound();
+        if (user.Id == users.GetUserId(User) || await users.IsInRoleAsync(user, "Admin")) return Forbid();
+        await using var tx = await db.Database.BeginTransactionAsync();
+        if (!(await users.SetLockoutEnabledAsync(user, true)).Succeeded ||
+            !(await users.SetLockoutEndDateAsync(user, suspend ? DateTimeOffset.MaxValue : null)).Succeeded ||
+            (!suspend && !(await users.ResetAccessFailedCountAsync(user)).Succeeded) ||
+            !(await users.UpdateSecurityStampAsync(user)).Succeeded) return Conflict();
+        Record(suspend ? "Hesap askıya alındı" : "Hesap yeniden açıldı", user.Email ?? user.Id);
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+        TempData["Message"] = suspend ? "Hesap askıya alındı." : "Hesap yeniden açıldı.";
+        return RedirectToAction(nameof(Users));
+    }
 
     [Authorize(Roles = "Admin")]
     [HttpPost("kullanicilar")]
@@ -221,6 +341,9 @@ public class AdminController(PortalDb db, ContentStore store, UserManager<Identi
         View(await db.ContactMessages.AsNoTracking().OrderByDescending(m => m.Received).Take(100).ToArrayAsync());
 
     private bool IsInstructor => User.IsInRole("Instructor") && !User.IsInRole("Admin") && !User.IsInRole("Editor");
+    private static string Revision(ContentEntry entry) =>
+        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{entry.State}|{entry.Featured}|{entry.Json}")));
+
     private bool CanEdit(string kind) => !IsInstructor || kind is "egitim" or "kaynak";
     private static bool ValidMedia(string? value) => string.IsNullOrWhiteSpace(value) ||
         Regex.IsMatch(value, @"^/media/(?:egitim/)?[a-zA-Z0-9._-]+\.(pdf|mp4|vtt|webp|jpg|jpeg|png)$", RegexOptions.IgnoreCase) ||
@@ -228,9 +351,9 @@ public class AdminController(PortalDb db, ContentStore store, UserManager<Identi
     private static EditContent Read(Course c) => new()
     {
         Title = c.Title, Summary = c.Summary, Category = c.Topic, Audience = c.Audience, Image = c.Cover, RequiresEnrollment = c.RequiresEnrollment, Level = c.Level, Format = c.Format, Duration = c.Duration, Author = c.Instructor, Extra = c.Outcomes,
-        Lessons = c.Lessons.Select(l => new LessonInput
+        Lessons = c.Lessons.Select((l, index) => new LessonInput
         {
-            Title = l.Title, Prompt = l.Prompt, Video = l.Video, Material = l.Material, Module = l.Module, Captions = l.Captions, Transcript = l.Transcript
+            OriginalNumber = index + 1, Title = l.Title, Prompt = l.Prompt, Video = l.Video, Material = l.Material, Module = l.Module, Captions = l.Captions, Transcript = l.Transcript
         }).ToArray()
     };
     private static EditContent Read(Resource r) => new() { Title = r.Title, Summary = r.Summary, Category = r.Type, CourseId = r.CourseId, ProjectId = r.ProjectId, File = r.File, Image = r.Cover, Format = r.Language, Author = r.Author, Extra = r.Usage };

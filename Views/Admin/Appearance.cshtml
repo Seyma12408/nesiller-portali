@@ -1,0 +1,20 @@
+@model SiteAppearance
+@{ViewBag.Title="Site görünümü";}
+<div class="wrap block"><div class="admin-heading"><div><h1>Site görünümü</h1><p>Marka metni, logo ve ana sayfada gösterilecek bölümler.</p></div><a class="outline" href="/">Siteyi aç</a></div>
+@if(TempData["Message"] is string message){<p class="admin-feedback" role="status">@message</p>}
+<form class="form-card wide stack-form" asp-action="Appearance" method="post">
+<div asp-validation-summary="All" class="form-errors"></div>
+<label asp-for="Brand">Site adı</label><input asp-for="Brand" required maxlength="100">
+<label asp-for="Logo">Logo bağlantısı</label><input asp-for="Logo" maxlength="500" placeholder="Medya yüklemesinden alınan bağlantı">
+<label asp-for="HeroTitle">Ana başlık</label><input asp-for="HeroTitle" required maxlength="100">
+<label asp-for="HeroSubtitle">Alt başlık</label><textarea asp-for="HeroSubtitle" required maxlength="180"></textarea>
+<label asp-for="Footer">Alt bilgi başlığı</label><input asp-for="Footer" required maxlength="160">
+<fieldset class="lesson-editor"><legend>Ana sayfa bölümleri</legend>
+<label><input asp-for="ShowTopics"> Konu kısayolları</label>
+<label><input asp-for="ShowCourses"> Eğitimler</label>
+<label><input asp-for="ShowResources"> Kaynak kütüphanesi</label>
+<label><input asp-for="ShowProjects"> Projeler</label>
+<label><input asp-for="ShowYouth"> Gençler ve öğrenciler</label>
+<label><input asp-for="ShowNews"> Haberler ve etkinlikler</label>
+</fieldset><button>Görünümü kaydet</button>
+</form></div>
