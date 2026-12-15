@@ -1,166 +1,283 @@
 @model DashboardModel
+@using System.Globalization
 
 @{
     ViewBag.Title = "Panelim";
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+    var email = User.Identity?.Name ?? "";
+    var displayName = email.Contains('@') ? email[..email.IndexOf('@')] : email;
+    var isStaff = PanelAccess.Allows(User, "panel");
+
+    var enrolledIds = (Model.Enrolled ?? Array.Empty<Course>()).Select(c => c.Id).ToHashSet();
+    var courseIds = enrolledIds.Concat(Model.Studies.Select(s => s.CourseId)).Distinct().ToArray();
+
+    var myCourses = courseIds
+        .Select(id => Model.Courses.SingleOrDefault(c => c.Id == id))
+        .Where(c => c is { Lessons.Length: > 0 })
+        .Select(c =>
+        {
+            var records = Model.Studies.Where(s => s.CourseId == c!.Id && s.Number >= 1 && s.Number <= c.Lessons.Length).ToArray();
+            var completed = records.Where(s => s.Complete).Select(s => s.Number).ToHashSet();
+            var firstOpen = Enumerable.Range(1, c!.Lessons.Length).FirstOrDefault(n => !completed.Contains(n));
+            var resume = records.OrderByDescending(s => s.Opened).FirstOrDefault(s => !s.Complete)?.Number ?? (firstOpen == 0 ? 1 : firstOpen);
+            return new
+            {
+                Course = c,
+                Done = completed.Count,
+                Total = c.Lessons.Length,
+                Percent = completed.Count * 100 / c.Lessons.Length,
+                Resume = resume,
+                LastOpened = records.Length == 0 ? (DateTime?)null : records.Max(s => s.Opened),
+                Finished = completed.Count == c.Lessons.Length
+            };
+        })
+        .OrderBy(x => x.Finished)
+        .ThenByDescending(x => x.LastOpened ?? DateTime.MinValue)
+        .ToArray();
+
+    var current = myCourses.FirstOrDefault(x => !x.Finished && x.LastOpened != null);
+    var activeCount = myCourses.Count(x => !x.Finished);
+    var lessonsDone = myCourses.Sum(x => x.Done);
+    var suggestions = Model.Courses.Where(c => !courseIds.Contains(c.Id) && c.Lessons.Length > 0).Take(3).ToArray();
+
+    var states = ContentStore.SubmissionStates;
+    var upcoming = Model.Notices
+        .Where(n => n.Deadline is { } d && d >= PortalTime.Today)
+        .OrderBy(n => n.Deadline)
+        .Take(3)
+        .ToArray();
+    var notices = upcoming.Length > 0 ? upcoming : Model.Notices.OrderByDescending(n => n.Date).Take(3).ToArray();
 }
 
-<div class="wrap block">
-    <div class="section-head">
-        <div>
-            <h1>@ViewBag.Title</h1>
-            @if (!string.IsNullOrWhiteSpace(User.Identity?.Name))
-            {
-                <p>@User.Identity?.Name</p>
-            }
+@section Head {
+    <link rel="stylesheet" href="/panelim.css">
+}
+
+<div class="wrap dash">
+    <section class="dash-hero" aria-labelledby="dash-title">
+        <div class="dash-hero-text">
+            <p class="dash-date">@DateTime.UtcNow.AddHours(3).ToString("d MMMM yyyy, dddd", tr)</p>
+            <h1 id="dash-title">Merhaba@(string.IsNullOrWhiteSpace(displayName) ? "" : $", {displayName}")</h1>
+            <p>@(current is null
+                    ? "Öğrenme yolculuğuna buradan devam edebilir, başvurularını ve kaydettiğin kaynakları takip edebilirsin."
+                    : $"{current.Course.Title} eğitiminde %{current.Percent} ilerledin. Kaldığın yerden devam etmeye hazır mısın?")</p>
         </div>
-
-        <div class="actions">
-            <a class="button outline" href="/profil">Profilim</a>
-
-            @if (User.IsInRole("Admin") || User.IsInRole("Editor") || User.IsInRole("Instructor"))
+        <div class="dash-hero-actions">
+            <a class="dash-btn ghost" href="/profil">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+                Profilim
+            </a>
+            @if (isStaff)
             {
-                <a class="button outline" href="/yonetim">İçerik Yönetimi</a>
+                <a class="dash-btn ghost" href="/yonetim">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                    Yönetim Paneli
+                </a>
             }
-
             <form asp-controller="Account" asp-action="Logout" method="post">
-                <button class="outline" type="submit">Çıkış yap</button>
+                <button class="dash-btn ghost" type="submit">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5M5 12h11"/></svg>
+                    Çıkış yap
+                </button>
             </form>
         </div>
-    </div>
+    </section>
 
     @if (TempData["Message"] is string message)
     {
-        <p role="status">@message</p>
+        <p class="dash-alert" role="status">@message</p>
     }
 
-    <div class="stack-form">
-        <section id="egitimler" class="card" aria-labelledby="egitimler-baslik">
-            <div class="card-body">
-                <h2 id="egitimler-baslik">Eğitimlerim</h2>
+    <ul class="dash-stats" aria-label="Özet">
+        <li><a href="#egitimler"><span class="dash-stat-icon teal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c0 1.6 2.7 3 6 3s6-1.4 6-3v-5"/></svg></span><strong>@activeCount</strong><span>Devam eden eğitim</span></a></li>
+        <li><a href="#egitimler"><span class="dash-stat-icon green"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span><strong>@lessonsDone</strong><span>Tamamlanan ders</span></a></li>
+        <li><a href="#basvurular"><span class="dash-stat-icon amber"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span><strong>@Model.Submissions.Length</strong><span>Başvuru</span></a></li>
+        <li><a href="#kaydedilenler"><span class="dash-stat-icon violet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><strong>@Model.Saved.Length</strong><span>Kaydedilen kaynak</span></a></li>
+    </ul>
 
-                @if (Model.Enrolled is { Length: > 0 })
+    <div class="dash-grid">
+        <div class="dash-main">
+            @if (current is not null)
+            {
+                <section class="dash-resume" aria-labelledby="resume-title">
+                    <img src="@current.Course.CoverUrl" alt="">
+                    <div class="dash-resume-body">
+                        <p class="dash-eyebrow">Kaldığın yerden devam et</p>
+                        <h2 id="resume-title">@current.Course.Title</h2>
+                        <p class="dash-muted">Sıradaki ders: <strong>@current.Resume. @current.Course.Lessons[current.Resume - 1].Title</strong></p>
+                        <div class="dash-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@current.Percent" aria-label="@current.Course.Title ilerlemesi"><span style="width:@(current.Percent)%"></span></div>
+                        <p class="dash-progress-label">@current.Done / @current.Total ders tamamlandı · %@current.Percent</p>
+                        <a class="dash-btn primary" href="/egitimler/@current.Course.Id/ders/@current.Resume">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg>
+                            Derse devam et
+                        </a>
+                    </div>
+                </section>
+            }
+
+            <section id="egitimler" class="dash-card" aria-labelledby="egitimler-baslik">
+                <div class="dash-card-head">
+                    <h2 id="egitimler-baslik">Eğitimlerim</h2>
+                    <a class="dash-link" href="/egitimler">Tüm eğitimler →</a>
+                </div>
+
+                @if (myCourses.Length == 0)
                 {
-                    <h3>Kayıtlı olduğum eğitimler</h3>
-                    <ul>
-                        @foreach (var course in Model.Enrolled)
+                    <div class="dash-empty">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5c3-1.5 6.5-1.5 10 1 3.5-2.5 7-2.5 10-1v14c-3-1.5-6.5-1.5-10 1-3.5-2.5-7-2.5-10-1z"/><path d="M12 6v14"/></svg>
+                        <p><strong>Henüz bir eğitime başlamadın.</strong><br>Aşağıdaki önerilerden biriyle başlayabilirsin.</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="dash-courses">
+                        @foreach (var item in myCourses)
                         {
-                            <li><a href="/egitimler/@course.Id">@course.Title</a></li>
+                            <article class="dash-course">
+                                <img src="@item.Course.CoverUrl" alt="">
+                                <div class="dash-course-body">
+                                    <span class="dash-tag">@item.Course.Topic</span>
+                                    <h3><a href="/egitimler/@item.Course.Id">@item.Course.Title</a></h3>
+                                    <div class="dash-progress small" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@item.Percent" aria-label="@item.Course.Title ilerlemesi"><span style="width:@(item.Percent)%"></span></div>
+                                    <p class="dash-progress-label">@item.Done / @item.Total ders · %@item.Percent</p>
+                                    @if (item.Finished)
+                                    {
+                                        <p class="dash-done-badge">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+                                            Tamamlandı
+                                        </p>
+                                        <a class="dash-btn outline" href="/egitimler/@item.Course.Id">Tekrar görüntüle</a>
+                                    }
+                                    else if (item.LastOpened is null)
+                                    {
+                                        <a class="dash-btn primary" href="/egitimler/@item.Course.Id/ders/1">Eğitime başla</a>
+                                    }
+                                    else
+                                    {
+                                        <a class="dash-btn primary" href="/egitimler/@item.Course.Id/ders/@item.Resume">Devam et</a>
+                                    }
+                                </div>
+                            </article>
                         }
-                    </ul>
+                    </div>
                 }
+            </section>
 
-                @foreach (var group in Model.Studies.GroupBy(x => x.CourseId))
-                {
-                    var course = Model.Courses.SingleOrDefault(c => c.Id == group.Key);
-                    if (course is null) continue;
+            @if (suggestions.Length > 0)
+            {
+                <section class="dash-card" aria-labelledby="oneriler-baslik">
+                    <div class="dash-card-head">
+                        <h2 id="oneriler-baslik">Senin için öneriler</h2>
+                    </div>
+                    <div class="dash-suggest">
+                        @foreach (var course in suggestions)
+                        {
+                            <a class="dash-suggest-item" href="/egitimler/@course.Id">
+                                <img src="@course.CoverUrl" alt="">
+                                <span>
+                                    <small>@course.Topic</small>
+                                    <strong>@course.Title</strong>
+                                    <em>@course.Lessons.Length ders@(course.Duration is int d ? $" · {d} dk" : "")</em>
+                                </span>
+                            </a>
+                        }
+                    </div>
+                </section>
+            }
+        </div>
 
-                    var records = group.Where(x => x.Number <= course.Lessons.Length).ToArray();
-                    if (records.Length == 0) continue;
-
-                    <article class="card progress-card">
-                        <div class="card-body">
-                            <h3>@course.Title</h3>
-                            <p>@records.Count(x => x.Complete) / @course.Lessons.Length ders tamamlandı</p>
-                           @if (records.Count(x => x.Complete) == course.Lessons.Length)
-                 {
-                 <a class="button outline" href="/egitimler/@course.Id">
-                      Eğitimi tekrar görüntüle
-                     </a>
-                         }
-                       else
-{
-    <a class="button" href="/egitimler/@course.Id/ders/@records[0].Number">
-        Kaldığın yerden devam et
-    </a>
-}
-                        </div>
-                    </article>
-                }
-
-                @if (Model.Studies.Length == 0)
-                {
-                    <p>Henüz ders ilerlemen yok.</p>
-                    <a class="button" href="/egitimler">Eğitimleri incele</a>
-                }
-            </div>
-        </section>
-
-        <section id="basvurular" class="card" aria-labelledby="basvurular-baslik">
-            <div class="card-body">
-                <h2 id="basvurular-baslik">Başvurularım</h2>
-
+        <aside class="dash-side" aria-label="Yan bilgiler">
+            <section id="basvurular" class="dash-card" aria-labelledby="basvurular-baslik">
+                <div class="dash-card-head">
+                    <h2 id="basvurular-baslik">Başvurularım</h2>
+                    <a class="dash-link" href="/gencler#basvurular">Fırsatlar →</a>
+                </div>
                 @if (Model.Submissions.Length == 0)
                 {
-                    <p>Henüz bir başvurun yok.</p>
+                    <p class="dash-muted">Henüz bir başvurun yok. Gönüllülük ve etkinlik fırsatlarına göz atabilirsin.</p>
                 }
                 else
                 {
-                    <ul>
+                    <ul class="dash-apps">
                         @foreach (var item in Model.Submissions)
                         {
-                            var title = Model.Notices
-                                .SingleOrDefault(n => n.Id == item.Opportunity)?.Title
-                                ?? "Arşivlenmiş fırsat";
-
-                            <li><strong>@title</strong> · @item.Status</li>
+                            var title = Model.Notices.SingleOrDefault(n => n.Id == item.Opportunity)?.Title ?? "Arşivlenmiş fırsat";
+                            var step = Math.Max(0, Array.IndexOf(states, item.Status));
+                            <li>
+                                <div class="dash-app-top">
+                                    <strong>@title</strong>
+                                    <span class="dash-status s@(step)">@item.Status</span>
+                                </div>
+                                <small class="dash-muted">@item.Created.AddHours(3).ToString("d MMMM yyyy", tr)</small>
+                                <ol class="dash-steps" aria-label="Başvuru adımları">
+                                    @for (var i = 0; i < states.Length; i++)
+                                    {
+                                        <li class="@(i <= step ? "on" : "")" aria-current="@(i == step ? "step" : null)">@states[i]</li>
+                                    }
+                                </ol>
+                            </li>
                         }
                     </ul>
                 }
-            </div>
-        </section>
+            </section>
 
-        <section id="kaydedilenler" class="card" aria-labelledby="kaydedilenler-baslik">
-            <div class="card-body">
-                <h2 id="kaydedilenler-baslik">Kaydettiğim Kaynaklar</h2>
-
+            <section id="kaydedilenler" class="dash-card" aria-labelledby="kaydedilenler-baslik">
+                <div class="dash-card-head">
+                    <h2 id="kaydedilenler-baslik">Kaydettiğim Kaynaklar</h2>
+                </div>
                 @if (Model.Saved.Length == 0)
                 {
-                    <p>Henüz bir kaynak kaydetmedin.</p>
-                    <a href="/kaynaklar">Kaynakları incele</a>
+                    <p class="dash-muted">Henüz bir kaynak kaydetmedin.</p>
+                    <a class="dash-link" href="/kaynaklar">Kaynakları incele →</a>
                 }
                 else
                 {
-                    @foreach (var resource in Model.Saved)
-                    {
-                        <div class="actions">
-                            <a href="/kaynaklar/@resource.Id">@resource.Title</a>
-
-                            <form asp-controller="Account" asp-action="Bookmark" method="post">
-                                <input type="hidden" name="id" value="@resource.Id">
-                                <button class="outline"
-                                        type="submit"
-                                        name="remove"
-                                        value="true"
-                                        aria-label="@($"Kaydedilenlerden kaldır: {resource.Title}")">
-                                    Kaldır
-                                </button>
-                            </form>
-                        </div>
-                    }
+                    <ul class="dash-saved">
+                        @foreach (var resource in Model.Saved)
+                        {
+                            <li>
+                                <img src="@resource.CoverUrl" alt="">
+                                <a href="/kaynaklar/@resource.Id"><strong>@resource.Title</strong><small>@resource.Type · @resource.FileType</small></a>
+                                <form asp-controller="Account" asp-action="Bookmark" method="post">
+                                    <input type="hidden" name="id" value="@resource.Id">
+                                    <button class="dash-icon-btn" type="submit" name="remove" value="true" aria-label="@($"Kaydedilenlerden kaldır: {resource.Title}")" title="Kaldır">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                                    </button>
+                                </form>
+                            </li>
+                        }
+                    </ul>
                 }
-            </div>
-        </section>
+            </section>
 
-        <section id="bildirimler" class="card" aria-labelledby="bildirimler-baslik">
-            <div class="card-body">
-                <h2 id="bildirimler-baslik">Bildirimler</h2>
-
-                @{
-                    var recentNotices = Model.Notices
-                        .OrderByDescending(n => n.Date)
-                        .Take(4)
-                        .ToArray();
-                }
-
-                @if (recentNotices.Length == 0)
+            <section id="bildirimler" class="dash-card" aria-labelledby="bildirimler-baslik">
+                <div class="dash-card-head">
+                    <h2 id="bildirimler-baslik">@(upcoming.Length > 0 ? "Yaklaşan son tarihler" : "Duyurular")</h2>
+                    <a class="dash-link" href="/haberler">Tümü →</a>
+                </div>
+                @if (notices.Length == 0)
                 {
-                    <p>Henüz bildirim yok.</p>
+                    <p class="dash-muted">Henüz duyuru yok.</p>
                 }
                 else
                 {
-                    @await Html.PartialAsync("_Notices", recentNotices)
+                    <ul class="dash-notices">
+                        @foreach (var notice in notices)
+                        {
+                            var date = upcoming.Length > 0 ? notice.Deadline : notice.Date;
+                            <li>
+                                <a href="/haberler/@notice.Id">
+                                    @if (date is { } d)
+                                    {
+                                        <span class="dash-cal"><b>@d.Day</b>@d.ToString("MMM", tr)</span>
+                                    }
+                                    <span><small>@notice.Category</small><strong>@notice.Title</strong></span>
+                                </a>
+                            </li>
+                        }
+                    </ul>
                 }
-            </div>
-        </section>
+            </section>
+        </aside>
     </div>
 </div>

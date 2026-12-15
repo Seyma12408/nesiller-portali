@@ -5,7 +5,6 @@
     const header = document.querySelector('body > header');
     if (!toggle || !drawer || !backdrop || !header) return;
 
-    const desktop = window.matchMedia('(min-width: 851px)');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     let closeTimer;
 
@@ -33,7 +32,7 @@
         toggle.setAttribute('aria-expanded', 'false');
         toggle.setAttribute('aria-label', 'Menüyü aç');
         const hide = () => { drawer.hidden = true; backdrop.hidden = true; };
-        if (reducedMotion.matches || desktop.matches) hide();
+        if (reducedMotion.matches) hide();
         else closeTimer = setTimeout(hide, 300);
         if (returnFocus) toggle.focus();
     }
@@ -64,5 +63,4 @@
     });
 
     window.addEventListener('resize', () => { if (isOpen()) placeDrawer(); });
-    desktop.addEventListener('change', event => { if (event.matches) close(false); });
 })();
