@@ -7,8 +7,8 @@
 <section id="basvurular"><h2>Başvurular ve Duyurular</h2>@await Html.PartialAsync("_Notices", Store.Notices.Where(n=>n.Id=="basvuru-bilgilendirme" || ((n.Category is "Gönüllülük" or "Etkinlik") && n.Deadline>=PortalTime.Today)).ToArray())</section>
 <section id="deneyimler"><h2>Gençlerin Deneyimleri</h2>@await Html.PartialAsync("_Notices",Store.Notices.Where(n=>n.Category=="Deneyim").ToArray())</section>
 }else if(Model.Kind=="news"){
-<h2>Dernekten Haberler</h2>@await Html.PartialAsync("_Notices",Store.Notices.Where(n=>n.Category=="Haber").OrderByDescending(n=>n.Date).ToArray())
-<h2>Etkinlikler</h2>@await Html.PartialAsync("_Notices",Store.Notices.Where(n=>n.Category=="Etkinlik").OrderByDescending(n=>n.Date).ToArray())
+<h2 id="duyurular">Dernekten Haberler</h2>@await Html.PartialAsync("_Notices",Store.Notices.Where(n=>n.Category=="Haber").OrderByDescending(n=>n.Date).ToArray())
+<h2 id="etkinlikler">Etkinlikler</h2>@await Html.PartialAsync("_Notices",Store.Notices.Where(n=>n.Category=="Etkinlik").OrderByDescending(n=>n.Date).ToArray())
 }else{
 <section class="split"><div><h2>Çalışma alanlarımız</h2><p>Değerler eğitimi, akran zorbalığına karşı güvenli destek ve kapsayıcı öğrenme bu portalın üç ana konusudur.</p>
 <p>Öğretmenler uygulama planlarını derslerinde deneyebilir. Öğrenciler kısa videoları izleyip çalışma sayfalarını kullanabilir. Gönüllüler ilgili duyuruları gençlik bölümünden takip edebilir.</p>

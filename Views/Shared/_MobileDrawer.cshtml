@@ -1,0 +1,66 @@
+@{
+    var path = (Context.Request.Path.Value ?? "/").TrimEnd('/');
+    if (path == "") path = "/";
+    bool Is(string p) => path.Equals(p, StringComparison.OrdinalIgnoreCase);
+    bool Under(string p) => Is(p) || path.StartsWith(p + "/", StringComparison.OrdinalIgnoreCase);
+    var trainingOpen = Under("/egitimler");
+    var materialsOpen = Under("/kaynaklar");
+    var aboutOpen = Under("/dernegimiz") || Under("/projeler") || Under("/gencler") || Is("/icerik-kaynaklari");
+    var topics = Store.Courses.Select(c => c.Topic).Where(t => !string.IsNullOrWhiteSpace(t)).Distinct().ToArray();
+}
+<div class="drawer-backdrop" data-drawer-close hidden></div>
+<aside id="mobile-drawer" class="mobile-drawer" aria-label="Mobil menü" tabindex="-1" hidden>
+    <ul class="drawer-list">
+        <li><a class="drawer-item" href="/" aria-current="@(Is("/") ? "page" : null)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v12h5v-6h4v6h5V9"/></svg><span>Ana Sayfa</span></a></li>
+        <li><details class="drawer-group" open="@trainingOpen">
+            <summary class="drawer-item @(trainingOpen ? "is-current" : "")"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c0 1.6 2.7 3 6 3s6-1.4 6-3v-5"/><path d="M22 9v5"/></svg><span>Eğitimler</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
+            <ul class="drawer-sub">
+                <li><a href="/egitimler" aria-current="@(Is("/egitimler") && !Context.Request.Query.ContainsKey("konu") ? "page" : null)">Tüm eğitimler</a></li>
+                @foreach (var topic in topics)
+                {
+                    <li><a href="/egitimler?konu=@Uri.EscapeDataString(topic)">@topic</a></li>
+                }
+            </ul>
+        </details></li>
+        <li><details class="drawer-group" open="@materialsOpen">
+            <summary class="drawer-item @(materialsOpen ? "is-current" : "")"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 12.5 10 5 10-5"/><path d="m2 17 10 5 10-5"/></svg><span>Materyaller</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
+            <ul class="drawer-sub">
+                <li><a href="/kaynaklar">Kaynak kütüphanesi</a></li>
+                <li><a href="/kaynaklar?tur=Rehberler">Rehberler</a></li>
+                <li><a href="/kaynaklar?tur=Etkinlik%20Planlar%C4%B1">Etkinlik planları</a></li>
+                <li><a href="/kaynaklar?tur=Sunumlar">Sunumlar</a></li>
+                <li><a href="/kaynaklar?tur=Raporlar">Raporlar</a></li>
+            </ul>
+        </details></li>
+        <li><a class="drawer-item" href="/kaynaklar?tur=Videolar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></svg><span>Video Eğitimler</span></a></li>
+        <li><a class="drawer-item" href="/haberler#etkinlikler"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h.01M12 14h.01M16.5 14h.01M7.5 17.5h.01M12 17.5h.01"/></svg><span>Etkinlikler</span></a></li>
+        <li><a class="drawer-item" href="/haberler#duyurular" aria-current="@(Under("/haberler") ? "page" : null)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4a1 1 0 0 0 1 1h3l9 5V4L7 9H4a1 1 0 0 0-1 1z"/><path d="M19.5 9a4 4 0 0 1 0 6"/></svg><span>Duyurular</span></a></li>
+        <li><details class="drawer-group" open="@aboutOpen">
+            <summary class="drawer-item @(aboutOpen ? "is-current" : "")"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg><span>Hakkımızda</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></summary>
+            <ul class="drawer-sub">
+                <li><a href="/dernegimiz" aria-current="@(Is("/dernegimiz") ? "page" : null)">Derneğimiz</a></li>
+                <li><a href="/projeler" aria-current="@(Under("/projeler") ? "page" : null)">Projeler</a></li>
+                <li><a href="/gencler" aria-current="@(Is("/gencler") ? "page" : null)">Gençler</a></li>
+                <li><a href="/icerik-kaynaklari" aria-current="@(Is("/icerik-kaynaklari") ? "page" : null)">İçerik kaynakları</a></li>
+            </ul>
+        </details></li>
+        <li><a class="drawer-item" href="/iletisim" aria-current="@(Under("/iletisim") ? "page" : null)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span>İletişim</span></a></li>
+        @if (PanelAccess.Allows(User, "panel"))
+        {
+            <li><a class="drawer-item" href="/yonetim"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Yönetim Paneli</span></a></li>
+        }
+    </ul>
+    <svg class="drawer-art" viewBox="0 0 320 170" aria-hidden="true">
+        <path d="M0 118C70 88 120 140 190 110S290 78 320 92V170H0Z" fill="#dcf1f1"/>
+        <path d="M0 146C80 120 150 162 222 138S300 120 320 128V170H0Z" fill="#c3e6e7"/>
+        <g transform="translate(214 56)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 58C6 34 2 18 10 0" stroke="#2d8d80" stroke-width="3"/>
+            <path d="M8 22C26 4 44 6 54-6 36-10 16-2 8 22Z" fill="#4aa894" stroke="#2d8d80" stroke-width="2"/>
+            <path d="M7 38C-8 22-22 24-32 14-16 8 2 16 7 38Z" fill="#7cc3b0" stroke="#2d8d80" stroke-width="2"/>
+            <path d="M-86 72V114C-52 94-20 96 0 112 20 96 52 94 86 114V72" fill="#127b85" stroke="#0e5f69" stroke-width="3"/>
+            <path d="M-78 64C-48 44-18 46 0 62V104C-20 88-48 86-78 106Z" fill="#fff" stroke="#0e5f69" stroke-width="3"/>
+            <path d="M78 64C48 44 18 46 0 62V104C20 88 48 86 78 106Z" fill="#fff" stroke="#0e5f69" stroke-width="3"/>
+            <path d="M-64 72C-46 62-26 62-12 72M-64 84C-46 74-26 74-12 84M64 72C46 62 26 62 12 72M64 84C46 74 26 74 12 84" stroke="#9fd2d3" stroke-width="2"/>
+        </g>
+    </svg>
+</aside>
